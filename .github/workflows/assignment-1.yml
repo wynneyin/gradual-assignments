@@ -1,0 +1,40 @@
+name: Assignment 1
+
+on:
+  push:
+    paths:
+      - "assignment-1-fullstack-chat/**"
+      - ".github/workflows/assignment-1.yml"
+  pull_request:
+    paths:
+      - "assignment-1-fullstack-chat/**"
+      - ".github/workflows/assignment-1.yml"
+
+jobs:
+  test:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: assignment-1-fullstack-chat
+    env:
+      CI: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: assignment-1-fullstack-chat/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test

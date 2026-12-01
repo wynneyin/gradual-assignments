@@ -1,0 +1,29 @@
+{"id": "spam-automation", "question": "Can I use automation to post promotional links?", "answerable": true, "expected_paths": ["github-acceptable-use-policies.md"], "expected_keywords": ["promot", "automated"]}
+{"id": "hate-speech", "question": "What is GitHub's policy on hate speech?", "answerable": true, "expected_paths": ["github-hate-speech-and-discrimination.md"], "expected_keywords": ["hate"]}
+{"id": "harassment", "question": "What is GitHub's policy on harassment?", "answerable": true, "expected_paths": ["github-bullying-and-harassment.md"], "expected_keywords": ["harassment", "bullying"]}
+{"id": "dmca-takedown", "question": "How do I submit a DMCA takedown notice?", "answerable": true, "expected_paths": ["guide-to-submitting-a-dmca-takedown-notice.md", "dmca-takedown-policy.md"], "expected_keywords": ["dmca", "takedown"]}
+{"id": "dmca-counter", "question": "How do I file a DMCA counter notice?", "answerable": true, "expected_paths": ["guide-to-submitting-a-dmca-counter-notice.md"], "expected_keywords": ["counter", "notice"]}
+{"id": "trademark", "question": "What is GitHub's trademark policy?", "answerable": true, "expected_paths": ["github-trademark-policy.md"], "expected_keywords": ["trademark"]}
+{"id": "private-info-removal", "question": "How do I request removal of my private information?", "answerable": true, "expected_paths": ["github-private-information-removal-policy.md"], "expected_keywords": ["private", "removal"]}
+{"id": "privacy-delete", "question": "How do I delete my personal data?", "answerable": true, "expected_paths": ["github-general-privacy-statement.md"], "expected_keywords": ["delete", "personal"]}
+{"id": "cookies", "question": "What is GitHub's policy on cookies?", "answerable": true, "expected_paths": ["github-cookies.md"], "expected_keywords": ["cookies"]}
+{"id": "account-termination", "question": "What happens when my account is terminated?", "answerable": true, "expected_paths": ["github-terms-of-service.md"], "expected_keywords": ["termination", "cancel"]}
+{"id": "account-recovery", "question": "How can I recover my account?", "answerable": true, "expected_paths": ["github-account-recovery-policy.md"], "expected_keywords": ["recover", "account"]}
+{"id": "deceased-user", "question": "What happens to a deceased user's account?", "answerable": true, "expected_paths": ["github-deceased-user-policy.md"], "expected_keywords": ["deceased", "account"]}
+{"id": "username", "question": "Can I change my username?", "answerable": true, "expected_paths": ["github-username-policy.md"], "expected_keywords": ["username"]}
+{"id": "appeal-suspension", "question": "How do I appeal a suspension?", "answerable": true, "expected_paths": ["github-appeal-and-reinstatement.md", "github-acceptable-use-policies.md"], "expected_keywords": ["appeal", "reinstatement"]}
+{"id": "impersonation", "question": "What is GitHub's policy on impersonation?", "answerable": true, "expected_paths": ["github-impersonation.md"], "expected_keywords": ["impersonation"]}
+{"id": "doxxing", "question": "Can I post someone's private address?", "answerable": true, "expected_paths": ["github-doxxing-and-invasion-of-privacy.md"], "expected_keywords": ["private", "address"]}
+{"id": "terrorism", "question": "What is GitHub's policy on terrorism?", "answerable": true, "expected_paths": ["github-terrorism-and-violent-extremism.md"], "expected_keywords": ["terrorism", "extremism"]}
+{"id": "ai-synthetic-media", "question": "Can I use AI-generated content on GitHub?", "answerable": true, "expected_paths": ["github-synthetic-media-and-ai-tools.md"], "expected_keywords": ["synthetic", "ai"]}
+{"id": "security-disclosure", "question": "How do I report a security vulnerability?", "answerable": true, "expected_paths": ["coordinated-disclosure-of-security-vulnerabilities.md"], "expected_keywords": ["vulnerabilit", "security"]}
+{"id": "safe-harbor", "question": "What is the safe harbor for security research?", "answerable": true, "expected_paths": ["github-bug-bounty-program-legal-safe-harbor.md"], "expected_keywords": ["safe harbor", "security research"]}
+{"id": "trade-controls", "question": "What is GitHub's policy on trade controls?", "answerable": true, "expected_paths": ["github-and-trade-controls.md"], "expected_keywords": ["trade", "sanction"]}
+{"id": "sexually-obscene", "question": "What is GitHub's policy on sexually obscene content?", "answerable": true, "expected_paths": ["github-sexually-obscene-content.md"], "expected_keywords": ["obscene", "sexual"]}
+{"id": "multi-turn-spam", "turns": ["What is GitHub's spam policy?", "What about automated accounts?"], "answerable": true, "expected_paths": ["github-acceptable-use-policies.md"], "expected_keywords": ["automated", "spam"]}
+{"id": "multi-turn-privacy", "turns": ["How do I delete my personal data?", "Does that include cookies?"], "answerable": true, "expected_paths": ["github-general-privacy-statement.md", "github-cookies.md"], "expected_keywords": ["cookies"]}
+{"id": "no-stock-options", "question": "What is GitHub's stock option vesting schedule?", "answerable": false, "expected_paths": [], "expected_keywords": []}
+{"id": "no-maternity-leave", "question": "What is GitHub's maternity leave policy?", "answerable": false, "expected_paths": [], "expected_keywords": []}
+{"id": "no-pension", "question": "What is GitHub's pension plan?", "answerable": false, "expected_paths": [], "expected_keywords": []}
+{"id": "no-office-dogs", "question": "What is GitHub's office dog policy?", "answerable": false, "expected_paths": [], "expected_keywords": []}
+{"id": "no-merchandise", "question": "Can I buy GitHub merchandise?", "answerable": false, "expected_paths": [], "expected_keywords": []}

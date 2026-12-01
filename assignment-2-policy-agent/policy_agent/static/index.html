@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Policy Desk</title>
+    <meta
+      name="description"
+      content="Ask questions about GitHub's published policies, with citations to github/site-policy."
+    />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="GitHub Policy Desk home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3.2 5.2 6v5.4c0 4.3 2.9 7.7 6.8 9.4 3.9-1.7 6.8-5.1 6.8-9.4V6L12 3.2Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m8.9 12.1 2 2 4.2-4.4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Policy Desk</span>
+            <span class="brand-sub">GitHub site policy, cited</span>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <span class="status-pill" id="status-pill" title="Agent status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Connecting</span>
+          </span>
+          <button class="ghost-button" id="new-chat" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M4 10a6 6 0 1 0 1.8-4.3M4 4.5V10h5.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            New conversation
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="welcome" id="welcome">
+          <p class="eyebrow">Grounded policy answers</p>
+          <h1>Ask what GitHub's<br />policies actually say.</h1>
+          <p class="lede">
+            Answers come only from the published
+            <a href="https://github.com/github/site-policy" target="_blank" rel="noreferrer"
+              >github/site-policy</a
+            >
+            repository. Every claim carries a numbered citation, and each source
+            links back to the exact policy file.
+          </p>
+
+          <div class="example-grid" aria-label="Example questions">
+            <button class="example" type="button" data-question="Can I use automation to post promotional links?">
+              <span class="example-tag">Acceptable use</span>
+              <span>Can I use automation to post promotional links?</span>
+            </button>
+            <button class="example" type="button" data-question="How do I submit a DMCA takedown notice?">
+              <span class="example-tag">Content removal</span>
+              <span>How do I submit a DMCA takedown notice?</span>
+            </button>
+            <button class="example" type="button" data-question="How do I delete my personal data?">
+              <span class="example-tag">Privacy</span>
+              <span>How do I delete my personal data?</span>
+            </button>
+            <button class="example" type="button" data-question="How do I report a security vulnerability?">
+              <span class="example-tag">Security</span>
+              <span>How do I report a security vulnerability?</span>
+            </button>
+          </div>
+
+          <dl class="corpus-facts" id="corpus-facts" hidden>
+            <div>
+              <dt>Policy files</dt>
+              <dd id="fact-documents">—</dd>
+            </div>
+            <div>
+              <dt>Indexed passages</dt>
+              <dd id="fact-chunks">—</dd>
+            </div>
+            <div>
+              <dt>Answer mode</dt>
+              <dd id="fact-provider">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section
+          class="conversation"
+          id="conversation"
+          aria-live="polite"
+          aria-label="Conversation"
+          hidden
+        ></section>
+      </main>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="message">Ask a policy question</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask about spam, privacy, DMCA, trademarks, security…"
+            aria-describedby="composer-hint"
+          ></textarea>
+          <button class="send-button" type="submit" id="send" aria-label="Send question">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M5 12h13M13 6l6 6-6 6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </form>
+        <p class="composer-hint" id="composer-hint">
+          Enter to send · Shift + Enter for a new line · Answers are not legal advice
+        </p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <noscript>
+      <p class="noscript">This interface needs JavaScript to ask questions.</p>
+    </noscript>
+  </body>
+</html>

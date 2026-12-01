@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+.DS_Store
+._*
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/site-policy/
+data/index/
+assignment-2-policy-agent/data/site-policy/
+assignment-2-policy-agent/data/index/

@@ -1,0 +1,172 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { Message } from '../src/models/Message';
+import {
+  GET_CONVERSATIONS,
+  GET_MESSAGES,
+  MARK_READ,
+  SEND_MESSAGE,
+  createConversation,
+  createTestServer,
+  createUser,
+  graphql,
+  resetDatabase,
+  type TestServer,
+} from './helpers';
+
+describe('unread counts and message history', () => {
+  let server: TestServer;
+
+  beforeAll(async () => {
+    server = await createTestServer();
+  });
+
+  afterAll(async () => {
+    await server.stop();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  it('counts unread messages from other members only', async () => {
+    const alice = await createUser({ username: 'alice' });
+    const bob = await createUser({ username: 'bob' });
+    const conversation = await createConversation([alice._id, bob._id]);
+
+    await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: String(conversation._id),
+          content: 'One from Bob',
+        },
+      },
+      String(bob._id),
+    );
+    await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: String(conversation._id),
+          content: 'Two from Bob',
+        },
+      },
+      String(bob._id),
+    );
+    await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: String(conversation._id),
+          content: 'Alice does not count her own message',
+        },
+      },
+      String(alice._id),
+    );
+
+    const forAlice = await graphql(
+      server,
+      GET_CONVERSATIONS,
+      {},
+      String(alice._id),
+    );
+    expect(forAlice.data?.conversations[0].unreadCount).toBe(2);
+    expect(forAlice.data?.conversations[0].lastMessage.content).toContain(
+      'Alice does not count',
+    );
+
+    const forBob = await graphql(server, GET_CONVERSATIONS, {}, String(bob._id));
+    expect(forBob.data?.conversations[0].unreadCount).toBe(1);
+  });
+
+  it('clears the unread count after marking a conversation read', async () => {
+    const alice = await createUser({ username: 'alice' });
+    const bob = await createUser({ username: 'bob' });
+    const conversation = await createConversation([alice._id, bob._id]);
+
+    await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: String(conversation._id),
+          content: 'Unread message',
+        },
+      },
+      String(bob._id),
+    );
+
+    const marked = await graphql(
+      server,
+      MARK_READ,
+      { conversationId: String(conversation._id) },
+      String(alice._id),
+    );
+    expect(marked.errors).toBeUndefined();
+
+    const after = await graphql(server, GET_CONVERSATIONS, {}, String(alice._id));
+    expect(after.data?.conversations[0].unreadCount).toBe(0);
+  });
+
+  it('does not count deleted messages as unread', async () => {
+    const alice = await createUser({ username: 'alice' });
+    const bob = await createUser({ username: 'bob' });
+    const conversation = await createConversation([alice._id, bob._id]);
+
+    await Message.create({
+      conversation: conversation._id,
+      author: bob._id,
+      content: 'Deleted before Alice read it',
+      deletedAt: new Date(),
+      createdAt: new Date(),
+    });
+
+    const result = await graphql(server, GET_CONVERSATIONS, {}, String(alice._id));
+    expect(result.data?.conversations[0].unreadCount).toBe(0);
+  });
+
+  it('pages through message history with a before cursor', async () => {
+    const alice = await createUser({ username: 'alice' });
+    const conversation = await createConversation([alice._id]);
+    const base = Date.now() - 60_000;
+
+    for (let index = 0; index < 5; index += 1) {
+      await Message.create({
+        conversation: conversation._id,
+        author: alice._id,
+        content: `Message ${index + 1}`,
+        createdAt: new Date(base + index * 1000),
+      });
+    }
+
+    const latest = await graphql(
+      server,
+      GET_MESSAGES,
+      { conversationId: String(conversation._id), limit: 2 },
+      String(alice._id),
+    );
+    expect(latest.errors).toBeUndefined();
+    expect(latest.data?.messages.map((message: any) => message.content)).toEqual([
+      'Message 4',
+      'Message 5',
+    ]);
+
+    const older = await graphql(
+      server,
+      GET_MESSAGES,
+      {
+        conversationId: String(conversation._id),
+        limit: 2,
+        before: latest.data?.messages[0].createdAt,
+      },
+      String(alice._id),
+    );
+    expect(older.data?.messages.map((message: any) => message.content)).toEqual([
+      'Message 2',
+      'Message 3',
+    ]);
+  });
+});

@@ -1,0 +1,673 @@
+{
+  "generated_at": "2026-12-01T13:25:24.584097+00:00",
+  "dataset": "eval/questions.jsonl",
+  "provider": "offline",
+  "model": "claude-opus-5-5",
+  "corpus": {
+    "documents": 57,
+    "chunks": 822,
+    "source_repo": "github/site-policy",
+    "source_sha256": "554e29d4c72cebf2e1cb8ea1e74117dfc45fcf908637ca9501434226500bb592",
+    "built_at": "2026-12-01T12:36:01.516592+00:00"
+  },
+  "summary": {
+    "total": 29,
+    "answerable": 24,
+    "unanswerable": 5,
+    "passed": 29,
+    "pass_rate": 1.0,
+    "refusal_accuracy": 1.0,
+    "citation_rate": 1.0,
+    "retrieval_hit_rate": 1.0,
+    "keyword_rate": 1.0,
+    "grounded_citation_rate": 1.0
+  },
+  "items": [
+    {
+      "id": "spam-automation",
+      "question": "Can I use automation to post promotional links?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-acceptable-use-policies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Acceptable Use Policies [1]: You may not promote or distribute content or activity that is illegal or otherwise prohibited by our Terms of Service or Acceptable Use Policies, including excessive automated bulk activity (for example, spamming), get-rich-quick schemes, and misrepresentation or deception related to your promotion [1].",
+      "passed": true
+    },
+    {
+      "id": "hate-speech",
+      "question": "What is GitHub's policy on hate speech?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-hate-speech-and-discrimination.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Hate Speech and Discrimination [1]: GitHub does not tolerate speech that attacks or promotes hate toward an individual or group of people on the basis of who they are, including age, body size, ability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, sexual identity, or sexual orientation [1].",
+      "passed": true
+    },
+    {
+      "id": "harassment",
+      "question": "What is GitHub's policy on harassment?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-bullying-and-harassment.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Bullying and Harassment [1]: We do not tolerate harassment, bullying, or abuse of any kind, whether directly or by encouraging others to take part in the prohibited conduct [1].",
+      "passed": true
+    },
+    {
+      "id": "dmca-takedown",
+      "question": "How do I submit a DMCA takedown notice?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/content-removal-policies/guide-to-submitting-a-dmca-takedown-notice.md",
+        "Policies/content-removal-policies/guide-to-submitting-a-dmca-counter-notice.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to Guide to Submitting a DMCA Takedown Notice [1]: Because of that, we ask that you conduct a thorough investigation and consult with an attorney before submitting a takedown to make sure that the use isn't actually permissible [1]. Guide to Submitting a DMCA Counter Notice [2] adds: If you believe your content on GitHub was mistakenly disabled by a DMCA takedown request, you have the right to contest the takedown by submitting a counter notice [2].",
+      "passed": true
+    },
+    {
+      "id": "dmca-counter",
+      "question": "How do I file a DMCA counter notice?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/content-removal-policies/guide-to-submitting-a-dmca-counter-notice.md",
+        "Policies/content-removal-policies/dmca-takedown-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to Guide to Submitting a DMCA Counter Notice [1]: Submitting a DMCA counter notice can have real legal consequences [1]. DMCA Takedown Policy [2] adds: If the copyright owner does not give GitHub notice within 10-14 days, by sending a copy of a valid legal complaint filed in a court of competent jurisdiction, GitHub will re-enable the disabled content [2].",
+      "passed": true
+    },
+    {
+      "id": "trademark",
+      "question": "What is GitHub's trademark policy?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/content-removal-policies/github-trademark-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Trademark Policy [1]: Using a company or business name, logo, or other trademark-protected materials in a manner that may mislead or confuse others with regard to its brand or business affiliation may be considered a trademark policy violation [1].",
+      "passed": true
+    },
+    {
+      "id": "private-info-removal",
+      "question": "How do I request removal of my private information?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/content-removal-policies/github-private-information-removal-policy.md",
+        "Policies/content-removal-policies/submitting-content-removal-requests.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Private Information Removal Policy [1]: These guidelines are designed to make the processing of requests to remove private information as straightforward as possible [1]. Submitting content removal requests [2] adds: If you'd like to request that content be removed from GitHub, please take some time to acquaint yourself with each of these policies and their respective reporting requirements before submitting a report [2].",
+      "passed": true
+    },
+    {
+      "id": "privacy-delete",
+      "question": "How do I delete my personal data?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/privacy-policies/github-general-privacy-statement.md",
+        "Policies/privacy-policies/github-subprocessors.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub General Privacy Statement [1]: Upon receiving your verified request, we will promptly delete your personal information (unless an exception applies), and instruct our service providers to do the same [1]. GitHub Subprocessors [2] adds: GitHub publishes the names of any new subprocessors for its online services at least 30 days in advance of the subprocessor’s authorization to perform services that may involve access to customer data or personal data [2].",
+      "passed": true
+    },
+    {
+      "id": "cookies",
+      "question": "What is GitHub's policy on cookies?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/privacy-policies/github-cookies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Cookies [1]: To that end, we provide this page which details how we use cookies [1].",
+      "passed": true
+    },
+    {
+      "id": "account-termination",
+      "question": "What happens when my account is terminated?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/github-terms/github-terms-of-service.md",
+        "Policies/github-terms/github-sponsors-additional-terms.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Terms of Service [1]: Upon request, we will make a reasonable effort to provide an Account owner with a copy of your lawful, non-infringing Account contents after Account cancellation, termination, or downgrade [1]. GitHub Sponsors Additional Terms [2] adds: Either party may terminate these Additional Terms and your Sponsored Developer Account at any time with or without cause, with or without notice [2].",
+      "passed": true
+    },
+    {
+      "id": "account-recovery",
+      "question": "How can I recover my account?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/other-site-policies/github-account-recovery-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Account Recovery Policy [1]: GitHub Support will not recover the contents of a user or organization account that is locked [1].",
+      "passed": true
+    },
+    {
+      "id": "deceased-user",
+      "question": "What happens to a deceased user's account?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/other-site-policies/github-deceased-user-policy.md",
+        "Policies/other-site-policies/github-account-recovery-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Deceased User Policy [1]: If you are next of kin, a pre-designated successor, or other authorized individual (which could include a collaborator or business partner) of a deceased user and would like to make a request regarding their account, you can reach out to us through the GitHub Support portal [1]. GitHub Account Recovery Policy [2] adds: If you have lost access to a user account, you may clone or fork any content that is public [2].",
+      "passed": true
+    },
+    {
+      "id": "username",
+      "question": "Can I change my username?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/other-site-policies/github-username-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Username Policy [1]: We do not accept requests to release, transfer, or reclaim usernames on the basis that they appear inactive or unused [1].",
+      "passed": true
+    },
+    {
+      "id": "appeal-suspension",
+      "question": "How do I appeal a suspension?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-acceptable-use-policies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Acceptable Use Policies [1]: If your content or account has been disabled or restricted and you seek reinstatement or wish to appeal, please see our Appeal and Reinstatement page for information about the process and use our Appeal and Reinstatement form to submit a request [1].",
+      "passed": true
+    },
+    {
+      "id": "impersonation",
+      "question": "What is GitHub's policy on impersonation?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-impersonation.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Impersonation [1]: Please note, having a username similar to another is not necessarily impersonation [1].",
+      "passed": true
+    },
+    {
+      "id": "doxxing",
+      "question": "Can I post someone's private address?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-doxxing-and-invasion-of-privacy.md",
+        "Policies/content-removal-policies/github-private-information-removal-policy.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Doxxing and Invasion of Privacy [1]: This includes: Personal, private email addresses Phone numbers Physical addresses or other private location information Bank account information or credit card numbers Social Security/National Identity numbers Passwords Voter information Medical information and personal biometric data Other private information that may pose a safety or security risk We may consider other information, such as photos or videos that… [1]. GitHub Private Information Removal Policy [2] adds: You must be able to articulate why a use of your company's identity is a threat to your company's security posture [2].",
+      "passed": true
+    },
+    {
+      "id": "terrorism",
+      "question": "What is GitHub's policy on terrorism?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-terrorism-and-violent-extremism.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Terrorism and Violent Extremism [1]: We recognize there may be exceptional cases where content related to terrorism or extremism appears on GitHub for legitimate reasons — for instance, in academic research, training data, journalism, or counter-terrorism efforts [1].",
+      "passed": true
+    },
+    {
+      "id": "ai-synthetic-media",
+      "question": "Can I use AI-generated content on GitHub?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-synthetic-media-and-ai-tools.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Synthetic Media and AI Tools [1]: GitHub does not allow any projects that are designed for, encourage, promote, support, or suggest in any way the use of large language models or any other synthetic or manipulated media tools for the creation of: Sexual material involving minors or any other content that would constitute Child Sexual Abuse Material under our policies Violent extremist propaganda or any other content that would constitute Terrorist… [1].",
+      "passed": true
+    },
+    {
+      "id": "security-disclosure",
+      "question": "How do I report a security vulnerability?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/security-policies/coordinated-disclosure-of-security-vulnerabilities.md",
+        "Policies/security-policies/github-sirt-description-rfc-2350.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to Coordinated Disclosure of Security Vulnerabilities [1]: The idea is simple: hackers and security researchers (like you) find and report vulnerabilities through our coordinated disclosure process [1]. GitHub SIRT description RFC 2350 [2] adds: Vulnerabilities should be reported to our bug bounty program: https://bounty.github.com GitHub customers should contact their account manager or GitHub Support for first level support and escalations: https://support.github.com Other security related communications can be directed to our email address detailed in Section 2.7 [2].",
+      "passed": true
+    },
+    {
+      "id": "safe-harbor",
+      "question": "What is the safe harbor for security research?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/security-policies/github-bug-bounty-program-legal-safe-harbor.md",
+        "Policies/security-policies/coordinated-disclosure-of-security-vulnerabilities.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Bug Bounty Program Legal Safe Harbor [1]: If your security research as part of the bug bounty program violates certain restrictions in our site policies, the safe harbor terms permit a limited exemption [1]. Coordinated Disclosure of Security Vulnerabilities [2] adds: Check out the GitHub Bug Bounty site for bounty details, review our comprehensive Legal Safe Harbor Policy terms as well, and happy hunting [2].",
+      "passed": true
+    },
+    {
+      "id": "trade-controls",
+      "question": "What is GitHub's policy on trade controls?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/other-site-policies/github-and-trade-controls.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub and Trade Controls [1]: GitHub.com, GitHub Enterprise Server, and the information you upload to either product may be subject to trade control regulations, including under the U.S [1].",
+      "passed": true
+    },
+    {
+      "id": "sexually-obscene",
+      "question": "What is GitHub's policy on sexually obscene content?",
+      "turns": null,
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-sexually-obscene-content.md",
+        "Policies/acceptable-use-policies/github-acceptable-use-policies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Sexually Obscene Content [1]: This includes: Pornographic content Non-consensual intimate imagery Graphic depictions of sexual acts including photographs, video, animation, drawings, computer-generated images, or text-based content We recognize that not all nudity or content related to sexuality is obscene [1]. GitHub Acceptable Use Policies [2] adds: We do not allow content or activity on GitHub that: is unlawful or promotes unlawful activities; is sexually obscene or relates to sexual exploitation or abuse, including of minors; is libelous, defamatory, or fraudulent; is discriminatory or abusive toward any individual or group; is false, inaccurate, or intentionally deceptive information and likely to adversely affect the public interest (including health… [2].",
+      "passed": true
+    },
+    {
+      "id": "multi-turn-spam",
+      "question": "What about automated accounts?",
+      "turns": [
+        "What is GitHub's spam policy?",
+        "What about automated accounts?"
+      ],
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1
+      ],
+      "cited_paths": [
+        "Policies/acceptable-use-policies/github-acceptable-use-policies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub Acceptable Use Policies [1]: We do not allow content or activity on GitHub that is: automated excessive bulk activity and coordinated inauthentic activity, such as spamming cryptocurrency mining; bulk distribution of promotions and advertising prohibited by GitHub terms and policies; inauthentic interactions, such as fake accounts and automated inauthentic activity; rank abuse, such as automated starring or following; creation of or… [1].",
+      "passed": true
+    },
+    {
+      "id": "multi-turn-privacy",
+      "question": "Does that include cookies?",
+      "turns": [
+        "How do I delete my personal data?",
+        "Does that include cookies?"
+      ],
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "cited_indexes": [
+        1,
+        2
+      ],
+      "cited_paths": [
+        "Policies/privacy-policies/github-general-privacy-statement.md",
+        "Policies/privacy-policies/github-cookies.md"
+      ],
+      "citation_present": true,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "According to GitHub General Privacy Statement [1]: Such exceptions include circumstances where we are required to retain data to comply with legal obligations, detect fraudulent activity, investigate reports of abuse or other violations of our Terms of Service, or rectify security issues [1]. GitHub Cookies [2] adds: To that end, we provide this page which details how we use cookies [2].",
+      "passed": true
+    },
+    {
+      "id": "no-stock-options",
+      "question": "What is GitHub's stock option vesting schedule?",
+      "turns": null,
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "cited_indexes": [],
+      "cited_paths": [],
+      "citation_present": false,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "I couldn't find an answer to that in GitHub's published policies. Try rephrasing the question or naming the policy area, such as spam, privacy, DMCA, or trademarks.",
+      "passed": true
+    },
+    {
+      "id": "no-maternity-leave",
+      "question": "What is GitHub's maternity leave policy?",
+      "turns": null,
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "cited_indexes": [],
+      "cited_paths": [],
+      "citation_present": false,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "I couldn't find an answer to that in GitHub's published policies. Try rephrasing the question or naming the policy area, such as spam, privacy, DMCA, or trademarks.",
+      "passed": true
+    },
+    {
+      "id": "no-pension",
+      "question": "What is GitHub's pension plan?",
+      "turns": null,
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "cited_indexes": [],
+      "cited_paths": [],
+      "citation_present": false,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "I couldn't find an answer to that in GitHub's published policies. Try rephrasing the question or naming the policy area, such as spam, privacy, DMCA, or trademarks.",
+      "passed": true
+    },
+    {
+      "id": "no-office-dogs",
+      "question": "What is GitHub's office dog policy?",
+      "turns": null,
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "cited_indexes": [],
+      "cited_paths": [],
+      "citation_present": false,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "I couldn't find an answer to that in GitHub's published policies. Try rephrasing the question or naming the policy area, such as spam, privacy, DMCA, or trademarks.",
+      "passed": true
+    },
+    {
+      "id": "no-merchandise",
+      "question": "Can I buy GitHub merchandise?",
+      "turns": null,
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "cited_indexes": [],
+      "cited_paths": [],
+      "citation_present": false,
+      "retrieval_hit": true,
+      "keyword_hit": true,
+      "grounded_citations": true,
+      "provider": "offline",
+      "warning": null,
+      "answer": "I couldn't find an answer to that in GitHub's published policies. Try rephrasing the question or naming the policy area, such as spam, privacy, DMCA, or trademarks.",
+      "passed": true
+    }
+  ]
+}
