@@ -331,6 +331,12 @@ export const resolvers = {
         { upsert: true },
       );
 
+      if (context.io) {
+        context.io.to(`user:${userId}`).emit('conversation:read', {
+          conversationId: String(conversation._id),
+        });
+      }
+
       return 0;
     },
 

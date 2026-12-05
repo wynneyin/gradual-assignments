@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Message } from '../src/models/Message';
 import { User } from '../src/models/User';
 import { seedDatabase } from '../src/seed';
@@ -101,13 +101,28 @@ describe('unread counts and message history', () => {
       String(bob._id),
     );
 
+    const emitted: { room: string; event: string; payload: unknown }[] = [];
+    const fakeIo = {
+      to: vi.fn((room: string) => ({
+        emit: (event: string, payload: unknown) => {
+          emitted.push({ room, event, payload });
+        },
+      })),
+    } as any;
+
     const marked = await graphql(
       server,
       MARK_READ,
       { conversationId: String(conversation._id) },
       String(alice._id),
+      fakeIo,
     );
     expect(marked.errors).toBeUndefined();
+    expect(emitted).toContainEqual({
+      room: `user:${alice._id}`,
+      event: 'conversation:read',
+      payload: { conversationId: String(conversation._id) },
+    });
 
     const after = await graphql(server, GET_CONVERSATIONS, {}, String(alice._id));
     expect(after.data?.conversations[0].unreadCount).toBe(0);

@@ -76,5 +76,16 @@ export function registerRealtime(io: Server): void {
         }
       },
     );
+
+    socket.on(
+      'conversation:typing',
+      (payload: { conversationId?: string }) => {
+        const conversationId = payload?.conversationId;
+        if (!conversationId) return;
+        const room = `conversation:${conversationId}`;
+        if (!socket.rooms.has(room)) return;
+        socket.to(room).emit('conversation:typing', { conversationId, userId });
+      },
+    );
   });
 }

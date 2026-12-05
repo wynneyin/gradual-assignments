@@ -6,6 +6,7 @@ import {
   appendMessageToCache,
   markMessageDeletedInCache,
 } from '../lib/cache';
+import { firstName } from '../lib/format';
 import {
   DELETE_MESSAGE,
   MESSAGES,
@@ -47,9 +48,11 @@ export function ChatPanel({
   const [sendError, setSendError] = useState<string | null>(null);
   const [olderExhausted, setOlderExhausted] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const membersRef = useRef<HTMLDivElement>(null);
+  const typingTimersRef = useRef<Map<string, number>>(new Map());
 
   const [sendMessage] = useMutation<{ sendMessage: Message }>(SEND_MESSAGE);
   const [deleteMessage] = useMutation<{ deleteMessage: boolean }>(
@@ -62,15 +65,56 @@ export function ChatPanel({
     setSendError(null);
     setOlderExhausted(false);
     setLoadingOlder(false);
+    setTypingUserIds([]);
+    for (const timer of typingTimersRef.current.values()) {
+      window.clearTimeout(timer);
+    }
+    typingTimersRef.current.clear();
   }, [conversation.id]);
 
   useEffect(() => {
     if (!socket) return;
     socket.emit('conversation:join', { conversationId: conversation.id });
+
+    const clearTypingUser = (userId: string) => {
+      const existing = typingTimersRef.current.get(userId);
+      if (existing) window.clearTimeout(existing);
+      typingTimersRef.current.delete(userId);
+      setTypingUserIds((prev) => prev.filter((id) => id !== userId));
+    };
+
+    const handleTyping = ({
+      conversationId,
+      userId,
+    }: {
+      conversationId: string;
+      userId: string;
+    }) => {
+      if (conversationId !== conversation.id || userId === me.id) return;
+      const existing = typingTimersRef.current.get(userId);
+      if (existing) window.clearTimeout(existing);
+      setTypingUserIds((prev) =>
+        prev.includes(userId) ? prev : [...prev, userId],
+      );
+      const timer = window.setTimeout(() => clearTypingUser(userId), 3000);
+      typingTimersRef.current.set(userId, timer);
+    };
+
+    const handleIncomingMessage = (message: Message) => {
+      if (message.conversationId === conversation.id && message.author?.id) {
+        clearTypingUser(message.author.id);
+      }
+    };
+
+    socket.on('conversation:typing', handleTyping);
+    socket.on('message:new', handleIncomingMessage);
+
     return () => {
+      socket.off('conversation:typing', handleTyping);
+      socket.off('message:new', handleIncomingMessage);
       socket.emit('conversation:leave', { conversationId: conversation.id });
     };
-  }, [socket, conversation.id]);
+  }, [socket, conversation.id, me.id]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -249,11 +293,33 @@ export function ChatPanel({
         <div ref={endRef} />
       </div>
 
+      {typingUserIds.length > 0 && (
+        <div className="typing-indicator" aria-live="polite">
+          {(() => {
+            const names = typingUserIds
+              .map(
+                (id) =>
+                  conversation.members.find((member) => member.id === id)?.name,
+              )
+              .filter((name): name is string => Boolean(name))
+              .map(firstName);
+            if (names.length === 0) return 'Someone is typing…';
+            if (names.length === 1) return `${names[0]} is typing…`;
+            return `${names.slice(0, 2).join(' and ')} are typing…`;
+          })()}
+        </div>
+      )}
+
       <Composer
         members={conversation.members}
         replyTo={replyTo}
         onCancelReply={() => setReplyTo(null)}
         onSend={handleSend}
+        onTyping={() =>
+          socket?.emit('conversation:typing', {
+            conversationId: conversation.id,
+          })
+        }
       />
     </section>
   );

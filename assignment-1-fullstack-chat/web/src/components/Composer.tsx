@@ -19,8 +19,11 @@ interface ComposerProps {
   replyTo: Message | null;
   onCancelReply: () => void;
   onSend: (content: string) => Promise<boolean>;
+  onTyping?: () => void;
   disabled?: boolean;
 }
+
+const TYPING_THROTTLE_MS = 1500;
 
 interface MentionState {
   query: string;
@@ -32,6 +35,7 @@ export function Composer({
   replyTo,
   onCancelReply,
   onSend,
+  onTyping,
   disabled = false,
 }: ComposerProps) {
   const [text, setText] = useState('');
@@ -39,6 +43,7 @@ export function Composer({
   const [mention, setMention] = useState<MentionState | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lastTypingRef = useRef(0);
 
   const matches = useMemo(() => {
     if (!mention) return [];
@@ -78,6 +83,13 @@ export function Composer({
     const value = event.target.value;
     setText(value);
     updateMention(value, event.target.selectionStart ?? value.length);
+    if (onTyping && value.trim()) {
+      const now = Date.now();
+      if (now - lastTypingRef.current >= TYPING_THROTTLE_MS) {
+        lastTypingRef.current = now;
+        onTyping();
+      }
+    }
   }
 
   function insertMention(member: User) {
@@ -124,6 +136,7 @@ export function Composer({
       if (sent) {
         setText('');
         setMention(null);
+        lastTypingRef.current = 0;
         onCancelReply();
       }
     } finally {

@@ -99,4 +99,15 @@ describe('Composer', () => {
 
     expect(screen.getByLabelText('Send message')).toBeDisabled();
   });
+
+  it('throttles typing notifications while composing', async () => {
+    const user = userEvent.setup();
+    const onTyping = vi.fn();
+    setup({ onTyping });
+
+    const textarea = screen.getByLabelText('Message');
+    await user.type(textarea, 'Hello');
+
+    expect(onTyping).toHaveBeenCalledTimes(1);
+  });
 });

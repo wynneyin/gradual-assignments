@@ -121,6 +121,10 @@ export function ChatApp({ user }: { user: User }) {
         active: conversationId === selectedId,
       });
 
+    const handleRead = ({ conversationId }: { conversationId: string }) => {
+      clearUnread(apolloClient, conversationId);
+    };
+
     const handleReconnect = () => {
       // The initial connect fires while the first Conversations query is still
       // in flight; refetching there can overwrite a just-cleared unread badge.
@@ -139,12 +143,14 @@ export function ChatApp({ user }: { user: User }) {
     socket.on('message:new', handleNewMessage);
     socket.on('conversation:activity', handleActivity);
     socket.on('message:deleted', handleDeleted);
+    socket.on('conversation:read', handleRead);
     socket.on('connect', handleReconnect);
 
     return () => {
       socket.off('message:new', handleNewMessage);
       socket.off('conversation:activity', handleActivity);
       socket.off('message:deleted', handleDeleted);
+      socket.off('conversation:read', handleRead);
       socket.off('connect', handleReconnect);
     };
   }, [socket, selectedId, user.id, markConversationRead]);
