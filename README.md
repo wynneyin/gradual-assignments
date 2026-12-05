@@ -11,6 +11,50 @@ Two take-home assignments, kept in one repository:
 
 ![Policy Desk](./assignment-2-policy-agent/docs/web-answer.png)
 
+## Original assignment briefs
+
+The two briefs are reproduced here as provided, for context. Implementation
+notes and trade-offs are in each project's README.
+
+### Assignment 1 — Full Stack Developer Assignment
+
+Source: [Notion brief](https://app.notion.com/p/gradual/Full-Stack-Developer-Assignment-8f1b586d55d142699266dce28a2a3a5f)
+
+**Requirements**
+
+You need to build basic messaging features, including frontend and backend; the
+feature required in this assignment will be:
+
+- Implement web UI according to design, don't need to 100% follow the design
+- Implement essential chat feature using socket.io or other real-time messaging
+  frameworks
+- (optional) Implement unread count
+- (optional) Implement quote reply database model and related API
+- (optional) Implement mention someone
+- (optional) frontend and backend unit test
+
+**Stack Requirement**
+
+- React.js (TypeScript)
+- MongoDB
+- Node.js (TypeScript)
+- GraphQL
+
+### Assignment 2 — AI & Operations Automation Assignment
+
+Source: [Notion brief](https://gradual.notion.site/AI-Operations-Automation-Assignment-3e26c5d5c70c80ef80bfd07dbb318cc2)
+
+You need to build a policy support agent that answers questions grounded in
+GitHub's published policies: [github/site-policy](https://github.com/github/site-policy).
+The requirements for this assignment are:
+
+- Implement multi-turn conversations
+- Implement source citations in answers
+- Implement a CLI or web UI to interact with the agent
+- Implement an eval suite
+
+You can implement the agent with or without an agent framework.
+
 ## Assignment 1 — Full-Stack Developer
 
 A dark three-column chat workspace built to the supplied Gradual design:
