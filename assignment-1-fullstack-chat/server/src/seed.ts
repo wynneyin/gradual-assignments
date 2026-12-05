@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { Types } from 'mongoose';
 import { extractMentionedUserIds } from './mentions';
 import { Conversation } from './models/Conversation';
@@ -8,6 +9,11 @@ import { seedConversations, seedUsers } from './seed-data';
 
 export interface SeedOptions {
   reset?: boolean;
+}
+
+function seedObjectId(key: string): Types.ObjectId {
+  const hex = createHash('sha1').update(`gradual:${key}`).digest('hex').slice(0, 24);
+  return new Types.ObjectId(hex);
 }
 
 /**
@@ -25,7 +31,12 @@ export async function seedDatabase({ reset = false }: SeedOptions = {}) {
     ]);
   }
 
-  const users = await User.insertMany(seedUsers);
+  const users = await User.insertMany(
+    seedUsers.map((user) => ({
+      ...user,
+      _id: seedObjectId(`user:${user.username}`),
+    })),
+  );
   const byUsername = new Map(users.map((user) => [user.username, user]));
   const jennyId = String(byUsername.get('jenny')!._id);
   const now = Date.now();
@@ -42,6 +53,7 @@ export async function seedDatabase({ reset = false }: SeedOptions = {}) {
       .filter((user): user is NonNullable<typeof user> => Boolean(user));
 
     const conversation = await Conversation.create({
+      _id: seedObjectId(`conversation:${definition.key}`),
       kind: definition.kind,
       name: definition.name,
       members: members.map((user) => user._id),
@@ -50,7 +62,7 @@ export async function seedDatabase({ reset = false }: SeedOptions = {}) {
     });
 
     const messages: any[] = [];
-    for (const message of definition.messages) {
+    for (const [messageIndex, message] of definition.messages.entries()) {
       const author = byUsername.get(message.author);
       if (!author) continue;
 
@@ -61,6 +73,7 @@ export async function seedDatabase({ reset = false }: SeedOptions = {}) {
           : undefined;
 
       const created = await Message.create({
+        _id: seedObjectId(`message:${definition.key}:${messageIndex}`),
         conversation: conversation._id,
         author: author._id,
         content: message.content,
@@ -99,7 +112,7 @@ export async function seedDatabase({ reset = false }: SeedOptions = {}) {
         const boundary = others[others.length - count];
         lastReadAt = new Date(new Date(boundary.createdAt).getTime() - 1);
       } else {
-        lastReadAt = new Date(now + 60_000);
+        lastReadAt = new Date(now);
       }
 
       await ReadState.create({

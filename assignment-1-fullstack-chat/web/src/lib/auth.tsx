@@ -2,11 +2,19 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
-import { apolloClient, clearSession, persistSession, readStoredToken, readStoredUser } from './apollo';
+import {
+  apolloClient,
+  clearSession,
+  onAuthInvalidated,
+  persistSession,
+  readStoredToken,
+  readStoredUser,
+} from './apollo';
 import type { User } from '../types';
 
 interface AuthContextValue {
@@ -38,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession({ token: null, user: null });
     apolloClient.clearStore().catch(() => undefined);
   }, []);
+
+  useEffect(() => onAuthInvalidated(signOut), [signOut]);
 
   const value = useMemo(
     () => ({ ...session, signIn, signOut }),

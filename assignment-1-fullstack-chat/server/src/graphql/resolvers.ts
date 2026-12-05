@@ -35,9 +35,18 @@ function forbidden(message: string) {
   return new GraphQLError(message, { extensions: { code: 'FORBIDDEN' } });
 }
 
-function requireAuth(context: GraphQLContext): string {
-  if (!context.userId) throw unauthenticated();
+function requireAuthId(context: GraphQLContext): string {
+  if (!context.userId || !Types.ObjectId.isValid(context.userId)) {
+    throw unauthenticated();
+  }
   return context.userId;
+}
+
+async function requireAuth(context: GraphQLContext): Promise<string> {
+  const userId = requireAuthId(context);
+  const exists = await User.exists({ _id: new Types.ObjectId(userId) });
+  if (!exists) throw unauthenticated();
+  return userId;
 }
 
 function objectId(raw: string, label = 'id'): Types.ObjectId {
@@ -131,14 +140,14 @@ export const resolvers = {
     },
 
     me: async (_parent: unknown, _args: unknown, context: GraphQLContext) => {
-      const userId = requireAuth(context);
+      const userId = requireAuthId(context);
       const user = await User.findById(userId).lean();
       if (!user) throw unauthenticated();
       return publicUser(user);
     },
 
     users: async (_parent: unknown, _args: unknown, context: GraphQLContext) => {
-      requireAuth(context);
+      await requireAuth(context);
       const users = await User.find().sort({ name: 1 }).lean();
       return users.map(publicUser);
     },
@@ -148,7 +157,7 @@ export const resolvers = {
       _args: unknown,
       context: GraphQLContext,
     ) => {
-      const userId = requireAuth(context);
+      const userId = await requireAuth(context);
       const conversations = await Conversation.find({
         members: new Types.ObjectId(userId),
       })
@@ -187,7 +196,7 @@ export const resolvers = {
       args: { conversationId: string; before?: string; limit?: number },
       context: GraphQLContext,
     ) => {
-      const userId = requireAuth(context);
+      const userId = await requireAuth(context);
       const conversation = await requireMembership(args.conversationId, userId);
 
       const limit = Math.min(Math.max(args.limit ?? 30, 1), 100);
@@ -227,7 +236,7 @@ export const resolvers = {
       },
       context: GraphQLContext,
     ) => {
-      const userId = requireAuth(context);
+      const userId = await requireAuth(context);
       const content = args.input.content?.trim();
 
       if (!content) throw badInput('Message cannot be empty.');
@@ -307,7 +316,7 @@ export const resolvers = {
       args: { conversationId: string },
       context: GraphQLContext,
     ) => {
-      const userId = requireAuth(context);
+      const userId = await requireAuth(context);
       const conversation = await requireMembership(
         args.conversationId,
         userId,
@@ -330,7 +339,7 @@ export const resolvers = {
       args: { id: string },
       context: GraphQLContext,
     ) => {
-      const userId = requireAuth(context);
+      const userId = await requireAuth(context);
       const message = await Message.findById(objectId(args.id, 'message id'));
       if (!message) throw notFound('Message not found.');
       if (String(message.author) !== userId) {

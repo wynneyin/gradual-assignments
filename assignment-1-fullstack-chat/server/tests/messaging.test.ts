@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { Types } from 'mongoose';
 import { verifyToken } from '../src/auth';
 import {
+  GET_CONVERSATIONS,
   LOGIN,
   ME,
   SEND_MESSAGE,
@@ -206,5 +208,14 @@ describe('messaging API', () => {
     );
     expect(deleted.errors).toBeUndefined();
     expect(deleted.data?.deleteMessage).toBe(true);
+  });
+
+  it('rejects stale user tokens on conversations with UNAUTHENTICATED', async () => {
+    const missingUserId = String(new Types.ObjectId());
+
+    const result = await graphql(server, GET_CONVERSATIONS, {}, missingUserId);
+
+    expect(result.data).toBeNull();
+    expect(result.errors?.[0].extensions?.code).toBe('UNAUTHENTICATED');
   });
 });

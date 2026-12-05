@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Message } from '../src/models/Message';
+import { User } from '../src/models/User';
+import { seedDatabase } from '../src/seed';
 import {
   GET_CONVERSATIONS,
   GET_MESSAGES,
@@ -168,5 +170,51 @@ describe('unread counts and message history', () => {
       'Message 2',
       'Message 3',
     ]);
+  });
+
+  it('keeps deterministic seed IDs across resets and counts immediate post-seed messages as unread', async () => {
+    await seedDatabase({ reset: true });
+    const firstJenny = await User.findOne({ username: 'jenny' }).lean();
+    const firstDevon = await User.findOne({ username: 'devon' }).lean();
+    expect(firstJenny).not.toBeNull();
+    expect(firstDevon).not.toBeNull();
+
+    await seedDatabase({ reset: true });
+    const secondJenny = await User.findOne({ username: 'jenny' }).lean();
+    expect(String(secondJenny!._id)).toBe(String(firstJenny!._id));
+
+    const forDevonBefore = await graphql(
+      server,
+      GET_CONVERSATIONS,
+      {},
+      String(firstDevon!._id),
+    );
+    const general = forDevonBefore.data?.conversations.find(
+      (item: any) => item.name === 'General',
+    );
+    expect(general.unreadCount).toBe(0);
+
+    await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: general.id,
+          content: 'Immediate message right after seed',
+        },
+      },
+      String(firstJenny!._id),
+    );
+
+    const forDevonAfter = await graphql(
+      server,
+      GET_CONVERSATIONS,
+      {},
+      String(firstDevon!._id),
+    );
+    const generalAfter = forDevonAfter.data?.conversations.find(
+      (item: any) => item.id === general.id,
+    );
+    expect(generalAfter.unreadCount).toBe(1);
   });
 });

@@ -5,6 +5,7 @@ import {
   from,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { onError } from '@apollo/client/link/error';
 import type { User } from '../types';
 
 const TOKEN_KEY = 'gradual.token';
@@ -58,6 +59,31 @@ export function clearSession(): void {
   }
 }
 
+const authInvalidatedListeners = new Set<() => void>();
+
+export function onAuthInvalidated(listener: () => void): () => void {
+  authInvalidatedListeners.add(listener);
+  return () => {
+    authInvalidatedListeners.delete(listener);
+  };
+}
+
+export function handleGraphQLErrors(
+  errors: readonly { extensions?: Record<string, unknown> }[] | undefined,
+): void {
+  if (!errors?.some((err) => err.extensions?.code === 'UNAUTHENTICATED')) {
+    return;
+  }
+  clearSession();
+  for (const listener of authInvalidatedListeners) {
+    listener();
+  }
+}
+
+const errorLink = onError(({ graphQLErrors }) => {
+  handleGraphQLErrors(graphQLErrors);
+});
+
 const httpLink = new HttpLink({ uri: GRAPHQL_URL });
 
 const authLink = setContext((_operation, { headers }) => ({
@@ -68,6 +94,6 @@ const authLink = setContext((_operation, { headers }) => ({
 }));
 
 export const apolloClient = new ApolloClient({
-  link: from([authLink, httpLink]),
+  link: from([errorLink, authLink, httpLink]),
   cache: new InMemoryCache(),
 });

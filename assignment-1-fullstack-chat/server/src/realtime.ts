@@ -2,6 +2,7 @@ import type { Server } from 'socket.io';
 import { Types } from 'mongoose';
 import { verifyToken } from './auth';
 import { Conversation } from './models/Conversation';
+import { User } from './models/User';
 
 interface SocketData {
   userId: string;
@@ -13,17 +14,26 @@ interface SocketData {
  * users who have not opened that conversation yet.
  */
 export function registerRealtime(io: Server): void {
-  io.use((socket, next) => {
-    const token =
-      (socket.handshake.auth?.token as string | undefined) ??
-      (socket.handshake.query?.token as string | undefined);
-    const userId = verifyToken(token);
-    if (!userId) {
+  io.use(async (socket, next) => {
+    try {
+      const token =
+        (socket.handshake.auth?.token as string | undefined) ??
+        (socket.handshake.query?.token as string | undefined);
+      const userId = verifyToken(token);
+      if (!userId || !Types.ObjectId.isValid(userId)) {
+        next(new Error('Unauthorized'));
+        return;
+      }
+      const exists = await User.exists({ _id: new Types.ObjectId(userId) });
+      if (!exists) {
+        next(new Error('Unauthorized'));
+        return;
+      }
+      (socket.data as SocketData).userId = userId;
+      next();
+    } catch {
       next(new Error('Unauthorized'));
-      return;
     }
-    (socket.data as SocketData).userId = userId;
-    next();
   });
 
   io.on('connection', (socket) => {
