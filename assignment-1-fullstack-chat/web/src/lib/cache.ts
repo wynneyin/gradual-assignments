@@ -25,11 +25,31 @@ export function appendMessageToCache(
   );
 }
 
+const processedDeletions = new WeakMap<ApolloClient<object>, Set<string>>();
+
+function deletionSet(client: ApolloClient<object>): Set<string> {
+  let seen = processedDeletions.get(client);
+  if (!seen) {
+    seen = new Set<string>();
+    processedDeletions.set(client, seen);
+  }
+  return seen;
+}
+
 export function markMessageDeletedInCache(
-  client: ApolloClient,
+  client: ApolloClient<object>,
   id: string,
   conversationId: string,
+  options?: {
+    authorId?: string;
+    activeUserId?: string;
+    active?: boolean;
+  },
 ): void {
+  const seen = deletionSet(client);
+  const firstSeen = !seen.has(id);
+  seen.add(id);
+
   const cached = client.readQuery<{ messages: Message[] }>({
     query: MESSAGES,
     variables: { conversationId, limit: MESSAGE_LIMIT },
@@ -54,17 +74,40 @@ export function markMessageDeletedInCache(
   });
   if (!conversations) return;
 
+  const shouldDecrementUnread = Boolean(
+    firstSeen &&
+      options &&
+      !options.active &&
+      options.authorId &&
+      options.authorId !== options.activeUserId,
+  );
+
   let changed = false;
   const next = conversations.conversations.map((conversation) => {
-    if (conversation.lastMessage?.id !== id) return conversation;
+    if (conversation.id !== conversationId) return conversation;
+
+    const isLast = conversation.lastMessage?.id === id;
+    const nextUnread =
+      shouldDecrementUnread && conversation.unreadCount > 0
+        ? conversation.unreadCount - 1
+        : conversation.unreadCount;
+
+    if (!isLast && nextUnread === conversation.unreadCount) {
+      return conversation;
+    }
+
     changed = true;
     return {
       ...conversation,
-      lastMessage: {
-        ...conversation.lastMessage,
-        deleted: true,
-        content: '',
-      },
+      unreadCount: nextUnread,
+      lastMessage:
+        isLast && conversation.lastMessage
+          ? {
+              ...conversation.lastMessage,
+              deleted: true,
+              content: '',
+            }
+          : conversation.lastMessage,
     };
   });
 

@@ -109,10 +109,17 @@ export function ChatApp({ user }: { user: User }) {
     const handleDeleted = ({
       id,
       conversationId,
+      authorId,
     }: {
       id: string;
       conversationId: string;
-    }) => markMessageDeletedInCache(apolloClient, id, conversationId);
+      authorId?: string;
+    }) =>
+      markMessageDeletedInCache(apolloClient, id, conversationId, {
+        authorId,
+        activeUserId: user.id,
+        active: conversationId === selectedId,
+      });
 
     const handleReconnect = () => {
       // The initial connect fires while the first Conversations query is still

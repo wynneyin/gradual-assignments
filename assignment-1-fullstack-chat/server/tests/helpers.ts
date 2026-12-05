@@ -63,10 +63,11 @@ export async function graphql(
   query: string,
   variables: Record<string, unknown> = {},
   userId: string | null = null,
+  io?: GraphQLContext['io'],
 ): Promise<GraphQLResult> {
   const response = await server.executeOperation(
     { query, variables },
-    { contextValue: { userId, io: undefined } },
+    { contextValue: { userId, io } },
   );
 
   if (response.body.kind !== 'single') {

@@ -34,6 +34,7 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
 
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [membersOpen, setMembersOpen] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const membersRef = useRef<HTMLDivElement>(null);
 
@@ -45,6 +46,7 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
   useEffect(() => {
     setReplyTo(null);
     setMembersOpen(false);
+    setSendError(null);
   }, [conversation.id]);
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
   }, [membersOpen]);
 
   async function handleSend(content: string): Promise<boolean> {
+    setSendError(null);
     try {
       const result = await sendMessage({
         variables: {
@@ -86,11 +89,18 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
           },
         },
       });
+      if (result.errors?.length) {
+        setSendError(result.errors[0].message);
+        return false;
+      }
       const message = result.data?.sendMessage;
       if (message) appendMessageToCache(apolloClient, message);
       setReplyTo(null);
       return true;
-    } catch {
+    } catch (caught) {
+      setSendError(
+        caught instanceof Error ? caught.message : 'Please try again.',
+      );
       return false;
     }
   }
@@ -163,6 +173,11 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
         {error && (
           <div className="chat-panel__error" role="alert">
             Couldn't load messages: {error.message}
+          </div>
+        )}
+        {sendError && (
+          <div className="chat-panel__error" role="alert">
+            Couldn't send message: {sendError}
           </div>
         )}
         <MessageList

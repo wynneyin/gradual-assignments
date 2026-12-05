@@ -346,16 +346,29 @@ export const resolvers = {
         throw forbidden('You can only delete your own messages.');
       }
 
-      message.deletedAt = new Date();
-      await message.save();
+      const alreadyDeleted = Boolean(message.deletedAt);
+      if (!alreadyDeleted) {
+        message.deletedAt = new Date();
+        await message.save();
+      }
 
-      if (context.io) {
+      if (context.io && !alreadyDeleted) {
+        const deletedPayload = {
+          id: String(message._id),
+          conversationId: String(message.conversation),
+          authorId: String(message.author),
+        };
         context.io
           .to(`conversation:${message.conversation}`)
-          .emit('message:deleted', {
-            id: String(message._id),
-            conversationId: String(message.conversation),
-          });
+          .emit('message:deleted', deletedPayload);
+        const conversation = await Conversation.findById(message.conversation)
+          .select('members')
+          .lean();
+        for (const memberId of conversation?.members ?? []) {
+          context.io
+            .to(`user:${memberId}`)
+            .emit('message:deleted', deletedPayload);
+        }
       }
 
       return true;

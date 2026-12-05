@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Types } from 'mongoose';
 import { verifyToken } from '../src/auth';
 import {
@@ -217,5 +217,59 @@ describe('messaging API', () => {
 
     expect(result.data).toBeNull();
     expect(result.errors?.[0].extensions?.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('broadcasts message deletion to conversation and member personal rooms', async () => {
+    const alice = await createUser({ username: 'alice' });
+    const bob = await createUser({ username: 'bob' });
+    const conversation = await createConversation([alice._id, bob._id]);
+
+    const sent = await graphql(
+      server,
+      SEND_MESSAGE,
+      {
+        input: {
+          conversationId: String(conversation._id),
+          content: 'Oops, retracting this.',
+        },
+      },
+      String(alice._id),
+    );
+    const messageId = sent.data?.sendMessage.id as string;
+
+    const emitted: { room: string; event: string; payload: unknown }[] = [];
+    const fakeIo = {
+      to: vi.fn((room: string) => ({
+        emit: (event: string, payload: unknown) => {
+          emitted.push({ room, event, payload });
+        },
+      })),
+    } as any;
+
+    const deleted = await graphql(
+      server,
+      DELETE_MESSAGE,
+      { id: messageId },
+      String(alice._id),
+      fakeIo,
+    );
+
+    expect(deleted.errors).toBeUndefined();
+    expect(emitted.map((item) => item.room)).toEqual(
+      expect.arrayContaining([
+        `conversation:${conversation._id}`,
+        `user:${alice._id}`,
+        `user:${bob._id}`,
+      ]),
+    );
+    expect(
+      emitted.find((item) => item.room === `user:${bob._id}`)?.payload,
+    ).toEqual(
+      expect.objectContaining({
+        id: messageId,
+        conversationId: String(conversation._id),
+        authorId: String(alice._id),
+      }),
+    );
   });
 });

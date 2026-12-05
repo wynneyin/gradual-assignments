@@ -37,7 +37,7 @@ Bonus items implemented:
 - **Mentions** — `@username` autocomplete in the composer, resolved server-side
   against conversation members only, persisted on the message and highlighted in
   the rendered text.
-- **Unit tests** — 12 backend integration tests and 19 frontend unit tests.
+- **Unit tests** — 15 backend integration tests and 22 frontend unit tests.
 
 Extras: soft-delete for your own messages, member list, formatting toolbar
 (bold / italic / bullets / code / links), date dividers, search, and a demo login
@@ -109,14 +109,16 @@ sign in as two different people and send a message.
 ```bash
 npm test          # server + web
 npm run typecheck # both workspaces
+npm run build     # production web bundle
 ```
 
-- Server: 12 integration tests against a real MongoDB (mongodb-memory-server):
-  auth/JWT, membership checks, mentions, quote replies, soft delete, unread
-  counts, mark-as-read and cursor pagination.
-- Web: 19 tests covering formatting, rich-text safety, message bubbles and the
-  composer (Enter to send, Shift+Enter newline, mention autocomplete, quote
-  preview).
+- Server: 15 integration tests against a real MongoDB (mongodb-memory-server):
+  auth/JWT, stale-session rejection, deterministic seeding, membership checks,
+  mentions, quote replies, soft delete broadcasts, unread counts, mark-as-read
+  and cursor pagination.
+- Web: 22 tests covering formatting, rich-text safety, message bubbles,
+  composer interactions (Enter to send, Shift+Enter newline, mention
+  autocomplete, quote preview), cache/session resilience and send-error alerts.
 
 ## GraphQL API
 
@@ -147,7 +149,9 @@ Socket events (server → client):
 - `message:new` — a message posted to a conversation room.
 - `conversation:activity` — sent to each member's personal room so the list and
   unread badges update even when the conversation is closed.
-- `message:deleted` — a soft-deleted message.
+- `message:deleted` — a soft-deleted message (sent to both the conversation
+  room and each member's personal room so closed-conversation previews and
+  unread counts stay accurate).
 
 Client → server events: `conversation:join` / `conversation:leave` (membership
 checked server-side).
