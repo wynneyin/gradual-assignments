@@ -25,9 +25,25 @@ from .config import (
 
 FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+AUTOTITLE_RE = re.compile(r"\[AUTOTITLE\]\(([^)]+)\)")
 LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]+\)")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+LIQUID_DATA_RE = re.compile(r"\{%\s*data\s+([\w.-]+)\s*%\}")
+LIQUID_TAG_RE = re.compile(r"\{%.*?%\}", re.DOTALL)
+BULLET_LINE_RE = re.compile(r"^[ \t]*[-*+][ \t]+([^\r\n]+?)[ \t]*$", re.MULTILINE)
+
+LIQUID_VARIABLES = {
+    "variables.contact.contact_dmca": "DMCA Takedown Notice form",
+    "variables.contact.contact_privacy": "GitHub Privacy contact form",
+    "variables.contact.contact_support": "GitHub Support",
+    "variables.contact.contact_support_portal": "GitHub Support portal",
+    "variables.product.prodname_dotcom": "GitHub.com",
+    "reusables.user-settings.personal_dashboard": "personal dashboard",
+    "reusables.sponsors.github-contact-applicants": "GitHub Sponsors support",
+}
+UPPERCASE_WORDS = {"github": "GitHub", "dmca": "DMCA", "api": "API", "ssh": "SSH", "2fa": "2FA"}
+LOWERCASE_WORDS = {"a", "an", "and", "for", "in", "of", "on", "or", "the", "to"}
 
 MAX_CHUNK_CHARS = 1500
 CHUNK_OVERLAP = 120
@@ -75,15 +91,55 @@ def slugify_heading(heading: str) -> str:
     return slug.strip("-")
 
 
+def _humanize_autotitle(match: re.Match) -> str:
+    target = match.group(1).split("#", 1)[0].split("?", 1)[0].rstrip("/")
+    slug = target.rsplit("/", 1)[-1]
+    words = [part for part in re.split(r"[-_]+", slug) if part]
+    if not words:
+        return "related policy"
+    titled: list[str] = []
+    for index, word in enumerate(words):
+        lower = word.lower()
+        if lower in UPPERCASE_WORDS:
+            titled.append(UPPERCASE_WORDS[lower])
+        elif index > 0 and lower in LOWERCASE_WORDS:
+            titled.append(lower)
+        else:
+            titled.append(lower.capitalize())
+    return " ".join(titled)
+
+
+def _replace_liquid_data(match: re.Match) -> str:
+    key = match.group(1)
+    if key in LIQUID_VARIABLES:
+        return LIQUID_VARIABLES[key]
+    tail = key.rsplit(".", 1)[-1]
+    return tail.replace("_", " ").replace("-", " ")
+
+
+def _format_bullet_line(match: re.Match) -> str:
+    item = match.group(1).strip()
+    if not item:
+        return ""
+    if item[-1] in ".!?;:,":
+        return item
+    if item.lower().endswith(("such as", "including", "for example", "follows")):
+        return f"{item}:"
+    return f"{item};"
+
+
 def clean_markdown(text: str) -> str:
     text = HTML_COMMENT_RE.sub(" ", text)
+    text = LIQUID_DATA_RE.sub(_replace_liquid_data, text)
+    text = LIQUID_TAG_RE.sub(" ", text)
+    text = AUTOTITLE_RE.sub(_humanize_autotitle, text)
     text = IMAGE_RE.sub(r"\1", text)
     text = LINK_RE.sub(r"\1", text)
+    text = BULLET_LINE_RE.sub(_format_bullet_line, text)
     text = re.sub(r"\*\*|__", "", text)
     text = re.sub(r"(?<!\w)[*_]|[*_](?!\w)", "", text)
     text = text.replace("`", "")
     text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.MULTILINE)
-    text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.MULTILINE)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()

@@ -15,6 +15,7 @@ from policy_agent.corpus import (
     split_content,
     split_front_matter,
 )
+from policy_agent.text import split_sentences
 
 from .conftest import ACCEPTABLE_USE_DOC
 
@@ -78,6 +79,48 @@ def test_clean_markdown_strips_links_and_emphasis() -> None:
     )
 
     assert cleaned == "Bold and italic with a link and code."
+
+
+def test_clean_markdown_resolves_autotitle_and_liquid_variables() -> None:
+    raw = (
+        "See our [AUTOTITLE](/site-policy/content-removal-policies/github-trademark-policy#scope) page "
+        "or submit via {% data variables.contact.contact_dmca %} on {% data variables.product.prodname_dotcom %}."
+    )
+    cleaned = clean_markdown(raw)
+
+    assert "AUTOTITLE" not in cleaned
+    assert "{%" not in cleaned
+    assert "GitHub Trademark Policy" in cleaned
+    assert "DMCA Takedown Notice form" in cleaned
+    assert "GitHub.com" in cleaned
+
+
+def test_clean_markdown_separates_unpunctuated_bullet_items() -> None:
+    raw = (
+        "Prohibited conduct:\n"
+        "- Automated bulk activity, such as\n"
+        "- Personal email addresses\n"
+        "- Phone numbers\n"
+        "- Physical addresses."
+    )
+    cleaned = clean_markdown(raw)
+    sentences = split_sentences(cleaned)
+
+    assert len(sentences) == 1
+    assert "Automated bulk activity, such as: Personal email addresses; Phone numbers; Physical addresses." in sentences[0]
+
+
+def test_split_sentences_preserves_common_abbreviations() -> None:
+    text = (
+        "Uploads to GitHub may be subject to trade control regulations, including under "
+        "the U.S. Export Administration Regulations and section G. Submitting Notices. "
+        "Users must comply with applicable export laws at all times."
+    )
+    sentences = split_sentences(text)
+
+    assert len(sentences) == 2
+    assert "U.S. Export Administration Regulations" in sentences[0]
+    assert "section G. Submitting Notices." in sentences[0]
 
 
 def test_slugify_heading() -> None:

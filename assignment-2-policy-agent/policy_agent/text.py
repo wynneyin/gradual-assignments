@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])")
+ABBREV_RE = re.compile(
+    r"\b(?:U\.S|U\.K|E\.U|e\.g|i\.e|vs|Mr|Mrs|Ms|Dr|Inc|Ltd|Corp|No|Sec|Art|Fig)\."
+    r"|\b[A-Z]\.",
+)
+DOT_PLACEHOLDER = "\x00"
 
 
 def split_sentences(text: str) -> list[str]:
@@ -16,8 +21,11 @@ def split_sentences(text: str) -> list[str]:
     normalized = " ".join(" ".join(lines).split())
     if not normalized:
         return []
+    masked = ABBREV_RE.sub(
+        lambda match: match.group(0).replace(".", DOT_PLACEHOLDER), normalized
+    )
     return [
-        part.strip()
-        for part in SENTENCE_SPLIT_RE.split(normalized)
+        part.replace(DOT_PLACEHOLDER, ".").strip()
+        for part in SENTENCE_SPLIT_RE.split(masked)
         if len(part.strip()) >= 40 and "|" not in part
     ]
