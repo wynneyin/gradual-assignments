@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import deque
+from dataclasses import dataclass
 import math
 import re
-from dataclasses import dataclass
+import time
 from typing import Iterator, Sequence
 
 from .config import Settings
@@ -170,6 +172,8 @@ class AgentAnswer:
     refused: bool
     retrieval_query: str
     warning: str | None = None
+    retrieval_ms: float = 0.0
+    answer_ms: float = 0.0
 
     def to_dict(self) -> dict:
         return {
@@ -181,6 +185,8 @@ class AgentAnswer:
             "refused": self.refused,
             "retrieval_query": self.retrieval_query,
             "warning": self.warning,
+            "retrieval_ms": round(self.retrieval_ms, 2),
+            "answer_ms": round(self.answer_ms, 2),
         }
 
 
@@ -382,6 +388,9 @@ class PolicyAgent:
         self.store = store or ensure_ready(settings, log=lambda _: None)
         self.fallback: Answerer = OfflineAnswerer()
         self.init_warning: str | None = None
+        self._requests = 0
+        self._refusals = 0
+        self._latencies_ms: deque[float] = deque(maxlen=200)
 
         if answerer is not None:
             self.answerer = answerer
@@ -395,6 +404,26 @@ class PolicyAgent:
     @property
     def provider_name(self) -> str:
         return self.answerer.name
+
+    def _record_telemetry(self, answer: AgentAnswer) -> AgentAnswer:
+        self._requests += 1
+        if answer.refused:
+            self._refusals += 1
+        self._latencies_ms.append(answer.retrieval_ms + answer.answer_ms)
+        return answer
+
+    def telemetry_summary(self) -> dict:
+        samples = sorted(self._latencies_ms)
+        if not samples:
+            return {"requests": self._requests, "refusals": self._refusals, "p50_ms": 0.0, "p95_ms": 0.0}
+        p50_idx = min(len(samples) - 1, int(round((len(samples) - 1) * 0.50)))
+        p95_idx = min(len(samples) - 1, int(round((len(samples) - 1) * 0.95)))
+        return {
+            "requests": self._requests,
+            "refusals": self._refusals,
+            "p50_ms": round(samples[p50_idx], 2),
+            "p95_ms": round(samples[p95_idx], 2),
+        }
 
     def _retrieve(self, query: str, limit: int) -> list[SearchHit]:
         terms = query_terms(query)
@@ -459,6 +488,8 @@ class PolicyAgent:
         text: str,
         provider: str,
         warning: str | None,
+        retrieval_ms: float = 0.0,
+        answer_ms: float = 0.0,
     ) -> AgentAnswer:
         cited = citation_indexes(text)
         invalid = [index for index in cited if not 1 <= index <= len(hits)]
@@ -499,15 +530,19 @@ class PolicyAgent:
             for index, hit in enumerate(hits, start=1)
         ]
 
-        return AgentAnswer(
-            question=question,
-            answer=text,
-            citations=citations,
-            cited_indexes=cited,
-            provider=provider,
-            refused=refused,
-            retrieval_query=retrieval_query,
-            warning=warning,
+        return self._record_telemetry(
+            AgentAnswer(
+                question=question,
+                answer=text,
+                citations=citations,
+                cited_indexes=cited,
+                provider=provider,
+                refused=refused,
+                retrieval_query=retrieval_query,
+                warning=warning,
+                retrieval_ms=retrieval_ms,
+                answer_ms=answer_ms,
+            )
         )
 
     def ask(
@@ -521,31 +556,47 @@ class PolicyAgent:
 
         history = list(history or [])
         retrieval_query = build_retrieval_query(question, history)
+        t0 = time.perf_counter()
         hits = self._retrieve(retrieval_query, self.settings.top_k)
+        retrieval_ms = (time.perf_counter() - t0) * 1000.0
 
         if not hits:
-            return AgentAnswer(
-                question=question,
-                answer=REFUSAL_TEXT,
-                citations=[],
-                cited_indexes=[],
-                provider=self.answerer.name,
-                refused=True,
-                retrieval_query=retrieval_query,
-                warning=self.init_warning,
+            return self._record_telemetry(
+                AgentAnswer(
+                    question=question,
+                    answer=REFUSAL_TEXT,
+                    citations=[],
+                    cited_indexes=[],
+                    provider=self.answerer.name,
+                    refused=True,
+                    retrieval_query=retrieval_query,
+                    warning=self.init_warning,
+                    retrieval_ms=retrieval_ms,
+                    answer_ms=0.0,
+                )
             )
 
         warning = self.init_warning
         provider = self.answerer.name
+        t1 = time.perf_counter()
         try:
             text = self.answerer.answer(question, retrieval_query, hits, history)
         except LLMError as exc:
             text = self.fallback.answer(question, retrieval_query, hits, history)
             provider = "offline-fallback"
             warning = f"{exc} Answered with the offline extractor instead."
+        answer_ms = (time.perf_counter() - t1) * 1000.0
 
         return self._finalize_answer(
-            question, retrieval_query, hits, history, text, provider, warning
+            question,
+            retrieval_query,
+            hits,
+            history,
+            text,
+            provider,
+            warning,
+            retrieval_ms=retrieval_ms,
+            answer_ms=answer_ms,
         )
 
     def ask_stream(
@@ -560,17 +611,23 @@ class PolicyAgent:
 
         def _events() -> Iterator[dict]:
             retrieval_query = build_retrieval_query(question, history_list)
+            t0 = time.perf_counter()
             hits = self._retrieve(retrieval_query, self.settings.top_k)
+            retrieval_ms = (time.perf_counter() - t0) * 1000.0
             if not hits:
-                refusal = AgentAnswer(
-                    question=question,
-                    answer=REFUSAL_TEXT,
-                    citations=[],
-                    cited_indexes=[],
-                    provider=self.answerer.name,
-                    refused=True,
-                    retrieval_query=retrieval_query,
-                    warning=self.init_warning,
+                refusal = self._record_telemetry(
+                    AgentAnswer(
+                        question=question,
+                        answer=REFUSAL_TEXT,
+                        citations=[],
+                        cited_indexes=[],
+                        provider=self.answerer.name,
+                        refused=True,
+                        retrieval_query=retrieval_query,
+                        warning=self.init_warning,
+                        retrieval_ms=retrieval_ms,
+                        answer_ms=0.0,
+                    )
                 )
                 yield {"type": "done", "result": refusal.to_dict()}
                 return
@@ -599,6 +656,7 @@ class PolicyAgent:
             warning = self.init_warning
             provider = self.answerer.name
             chunks: list[str] = []
+            t1 = time.perf_counter()
             try:
                 stream_fn = getattr(self.answerer, "stream_answer", None)
                 if callable(stream_fn):
@@ -619,6 +677,7 @@ class PolicyAgent:
                 )
                 provider = "offline-fallback"
                 warning = f"{exc} Answered with the offline extractor instead."
+            answer_ms = (time.perf_counter() - t1) * 1000.0
 
             final = self._finalize_answer(
                 question,
@@ -628,6 +687,8 @@ class PolicyAgent:
                 text,
                 provider,
                 warning,
+                retrieval_ms=retrieval_ms,
+                answer_ms=answer_ms,
             )
             yield {"type": "done", "result": final.to_dict()}
 

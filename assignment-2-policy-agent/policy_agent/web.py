@@ -48,6 +48,7 @@ def create_app(agent: PolicyAgent | None = None) -> FastAPI:
     def health() -> dict:
         current: PolicyAgent = app.state.agent
         stats = current.store.stats()
+        telemetry_fn = getattr(current, "telemetry_summary", None)
         return {
             "status": "ok",
             "provider": current.provider_name,
@@ -58,6 +59,7 @@ def create_app(agent: PolicyAgent | None = None) -> FastAPI:
             "source_branch": stats.get("source_branch"),
             "built_at": stats.get("built_at"),
             "warning": current.init_warning,
+            "telemetry": telemetry_fn() if callable(telemetry_fn) else None,
         }
 
     @app.post("/api/chat")

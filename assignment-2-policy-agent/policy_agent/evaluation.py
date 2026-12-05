@@ -88,6 +88,7 @@ def evaluate_item(agent: PolicyAgent, item: dict) -> dict:
         "grounded_citations": grounded,
         "provider": answer.provider,
         "warning": answer.warning,
+        "latency_ms": round(answer.retrieval_ms + answer.answer_ms, 2),
         "answer": answer.answer,
         "passed": passed,
     }
@@ -105,6 +106,14 @@ def _display_path(path: Path) -> str:
         return str(path)
 
 
+def _percentile(values: list[float], fraction: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, int(round((len(ordered) - 1) * fraction)))
+    return round(ordered[index], 2)
+
+
 def run_evaluation(
     agent: PolicyAgent,
     dataset_path: Path = DEFAULT_DATASET,
@@ -114,6 +123,7 @@ def run_evaluation(
 
     answerable = [row for row in rows if row["answerable"]]
     unanswerable = [row for row in rows if not row["answerable"]]
+    latencies = [float(row.get("latency_ms", 0.0)) for row in rows]
     summary = {
         "total": len(rows),
         "answerable": len(answerable),
@@ -127,6 +137,8 @@ def run_evaluation(
         "grounded_citation_rate": _rate(
             row["grounded_citations"] for row in rows
         ),
+        "p50_latency_ms": _percentile(latencies, 0.50),
+        "p95_latency_ms": _percentile(latencies, 0.95),
     }
 
     store_stats = agent.store.stats()
@@ -173,6 +185,8 @@ def write_markdown(report: dict, path: Path) -> None:
         f"- Keyword rate (answerable): {summary['keyword_rate'] * 100:.1f}%",
         f"- Grounded citation rate: "
         f"{summary['grounded_citation_rate'] * 100:.1f}%",
+        f"- Latency (P50 / P95): {summary.get('p50_latency_ms', 0.0):.2f} ms / "
+        f"{summary.get('p95_latency_ms', 0.0):.2f} ms",
         "",
         "## Cases",
         "",

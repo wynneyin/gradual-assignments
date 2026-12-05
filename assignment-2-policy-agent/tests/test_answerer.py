@@ -258,3 +258,17 @@ def test_agent_ask_stream_emits_sources_deltas_and_done(agent: PolicyAgent) -> N
     assert streamed_text.strip() == final["answer"]
     assert final["refused"] is False
     assert final["cited_indexes"]
+
+
+def test_agent_records_latency_and_telemetry_summary(agent: PolicyAgent) -> None:
+    first = agent.ask("How do I delete my personal data?")
+    second = agent.ask("What is the stock option vesting schedule?")
+
+    assert first.retrieval_ms >= 0.0
+    assert first.answer_ms >= 0.0
+    assert "retrieval_ms" in first.to_dict()
+    summary = agent.telemetry_summary()
+    assert summary["requests"] == 2
+    assert summary["refusals"] == 1
+    assert summary["p95_ms"] >= summary["p50_ms"] >= 0.0
+    assert second.refused is True

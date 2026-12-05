@@ -13,6 +13,7 @@
 - Retrieval hit rate (answerable): 100.0%
 - Keyword rate (answerable): 100.0%
 - Grounded citation rate: 100.0%
+- Latency (P50 / P95): 23.00 ms / 63.64 ms
 
 ## Cases
 

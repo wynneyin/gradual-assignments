@@ -267,6 +267,8 @@ def test_run_evaluation_reports_summary(tmp_path: Path) -> None:
     assert report["summary"]["pass_rate"] == 1.0
     assert report["summary"]["refusal_accuracy"] == 1.0
     assert report["summary"]["citation_rate"] == 1.0
+    assert "p50_latency_ms" in report["summary"]
+    assert "p95_latency_ms" in report["summary"]
     assert report["corpus"]["documents"] == 4
 
 
