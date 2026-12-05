@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Iterator, Sequence
 
 from .config import Settings
 from .llm import (
@@ -450,41 +450,16 @@ class PolicyAgent:
             ordered.append(best[hit.path][1])
         return ordered
 
-    def ask(
+    def _finalize_answer(
         self,
         question: str,
-        history: Sequence[Turn] | None = None,
+        retrieval_query: str,
+        hits: Sequence[SearchHit],
+        history: Sequence[Turn],
+        text: str,
+        provider: str,
+        warning: str | None,
     ) -> AgentAnswer:
-        question = " ".join(question.split())
-        if not question:
-            raise ValueError("Question must not be empty.")
-
-        history = list(history or [])
-        retrieval_query = build_retrieval_query(question, history)
-        hits = self._retrieve(retrieval_query, self.settings.top_k)
-
-        if not hits:
-            answer = AgentAnswer(
-                question=question,
-                answer=REFUSAL_TEXT,
-                citations=[],
-                cited_indexes=[],
-                provider=self.answerer.name,
-                refused=True,
-                retrieval_query=retrieval_query,
-                warning=self.init_warning,
-            )
-            return answer
-
-        warning = self.init_warning
-        provider = self.answerer.name
-        try:
-            text = self.answerer.answer(question, retrieval_query, hits, history)
-        except LLMError as exc:
-            text = self.fallback.answer(question, retrieval_query, hits, history)
-            provider = "offline-fallback"
-            warning = f"{exc} Answered with the offline extractor instead."
-
         cited = citation_indexes(text)
         invalid = [index for index in cited if not 1 <= index <= len(hits)]
         if invalid:
@@ -534,6 +509,129 @@ class PolicyAgent:
             retrieval_query=retrieval_query,
             warning=warning,
         )
+
+    def ask(
+        self,
+        question: str,
+        history: Sequence[Turn] | None = None,
+    ) -> AgentAnswer:
+        question = " ".join(question.split())
+        if not question:
+            raise ValueError("Question must not be empty.")
+
+        history = list(history or [])
+        retrieval_query = build_retrieval_query(question, history)
+        hits = self._retrieve(retrieval_query, self.settings.top_k)
+
+        if not hits:
+            return AgentAnswer(
+                question=question,
+                answer=REFUSAL_TEXT,
+                citations=[],
+                cited_indexes=[],
+                provider=self.answerer.name,
+                refused=True,
+                retrieval_query=retrieval_query,
+                warning=self.init_warning,
+            )
+
+        warning = self.init_warning
+        provider = self.answerer.name
+        try:
+            text = self.answerer.answer(question, retrieval_query, hits, history)
+        except LLMError as exc:
+            text = self.fallback.answer(question, retrieval_query, hits, history)
+            provider = "offline-fallback"
+            warning = f"{exc} Answered with the offline extractor instead."
+
+        return self._finalize_answer(
+            question, retrieval_query, hits, history, text, provider, warning
+        )
+
+    def ask_stream(
+        self,
+        question: str,
+        history: Sequence[Turn] | None = None,
+    ) -> Iterator[dict]:
+        question = " ".join(question.split())
+        if not question:
+            raise ValueError("Question must not be empty.")
+        history_list = list(history or [])
+
+        def _events() -> Iterator[dict]:
+            retrieval_query = build_retrieval_query(question, history_list)
+            hits = self._retrieve(retrieval_query, self.settings.top_k)
+            if not hits:
+                refusal = AgentAnswer(
+                    question=question,
+                    answer=REFUSAL_TEXT,
+                    citations=[],
+                    cited_indexes=[],
+                    provider=self.answerer.name,
+                    refused=True,
+                    retrieval_query=retrieval_query,
+                    warning=self.init_warning,
+                )
+                yield {"type": "done", "result": refusal.to_dict()}
+                return
+
+            terms = query_terms(retrieval_query)
+            preview_sources = [
+                Citation(
+                    index=index,
+                    title=hit.title,
+                    heading=hit.heading,
+                    path=hit.path,
+                    url=hit.url,
+                    snippet=best_snippet(hit, terms),
+                    cited=False,
+                    start_line=hit.start_line,
+                    end_line=hit.end_line,
+                ).to_dict()
+                for index, hit in enumerate(hits, start=1)
+            ]
+            yield {
+                "type": "sources",
+                "retrieval_query": retrieval_query,
+                "sources": preview_sources,
+            }
+
+            warning = self.init_warning
+            provider = self.answerer.name
+            chunks: list[str] = []
+            try:
+                stream_fn = getattr(self.answerer, "stream_answer", None)
+                if callable(stream_fn):
+                    for delta in stream_fn(
+                        question, retrieval_query, hits, history_list
+                    ):
+                        chunks.append(delta)
+                        yield {"type": "delta", "text": delta}
+                    text = "".join(chunks).strip()
+                else:
+                    text = self.answerer.answer(
+                        question, retrieval_query, hits, history_list
+                    )
+                    yield {"type": "delta", "text": text}
+            except LLMError as exc:
+                text = self.fallback.answer(
+                    question, retrieval_query, hits, history_list
+                )
+                provider = "offline-fallback"
+                warning = f"{exc} Answered with the offline extractor instead."
+
+            final = self._finalize_answer(
+                question,
+                retrieval_query,
+                hits,
+                history_list,
+                text,
+                provider,
+                warning,
+            )
+            yield {"type": "done", "result": final.to_dict()}
+
+        return _events()
 
     @staticmethod
     def _drop_invalid_citations(text: str, count: int) -> str:

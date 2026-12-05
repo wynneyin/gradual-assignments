@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -157,3 +158,23 @@ def test_index_and_static_assets_are_served() -> None:
     assert styles.status_code == 200
     assert "--accent" in styles.text
     assert favicon.status_code == 200
+
+
+def test_chat_stream_emits_sse_events() -> None:
+    agent = FakeAgent()
+    with make_client(agent) as client:
+        response = client.post(
+            "/api/chat/stream",
+            json={"message": "How do I delete my personal data?", "history": []},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    payloads = [
+        json.loads(line.removeprefix("data: "))
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert payloads
+    assert payloads[-1]["type"] == "done"
+    assert payloads[-1]["result"]["answer"] == "You can delete your personal data [1]."

@@ -241,3 +241,20 @@ def test_conversation_reset_clears_history(agent: PolicyAgent) -> None:
 def test_empty_question_is_rejected(agent: PolicyAgent) -> None:
     with pytest.raises(ValueError, match="must not be empty"):
         agent.ask("   ")
+
+
+def test_agent_ask_stream_emits_sources_deltas_and_done(agent: PolicyAgent) -> None:
+    events = list(agent.ask_stream("How do I delete my personal data?"))
+    event_types = [event["type"] for event in events]
+
+    assert event_types[0] == "sources"
+    assert "delta" in event_types
+    assert event_types[-1] == "done"
+
+    streamed_text = "".join(
+        event["text"] for event in events if event["type"] == "delta"
+    )
+    final = events[-1]["result"]
+    assert streamed_text.strip() == final["answer"]
+    assert final["refused"] is False
+    assert final["cited_indexes"]

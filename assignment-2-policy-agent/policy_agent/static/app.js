@@ -411,7 +411,7 @@
     const history = state.turns.slice(-MAX_TURNS);
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, history }),
@@ -430,7 +430,53 @@
         throw new Error(detail);
       }
 
-      const data = await response.json();
+      let data = null;
+      if (response.body && typeof response.body.getReader === "function") {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let streamedText = "";
+        let liveBubble = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+
+          for (const frame of frames) {
+            const line = frame
+              .split("\n")
+              .find((entry) => entry.startsWith("data: "));
+            if (!line) continue;
+            const payload = JSON.parse(line.slice(6));
+            if (payload.type === "delta" && payload.text) {
+              streamedText += payload.text;
+              if (!liveBubble) {
+                liveBubble = typing.querySelector(".bubble");
+                if (liveBubble) {
+                  liveBubble.classList.remove("typing");
+                  liveBubble.removeAttribute("aria-label");
+                }
+              }
+              if (liveBubble) {
+                liveBubble.innerHTML = renderAnswerBody(streamedText, "live");
+                scrollToEnd();
+              }
+            } else if (payload.type === "done" && payload.result) {
+              data = payload.result;
+            }
+          }
+        }
+      } else {
+        data = await response.json();
+      }
+
+      if (!data) {
+        throw new Error("Empty response from the policy stream.");
+      }
+
       typing.remove();
       addAnswer(data);
 

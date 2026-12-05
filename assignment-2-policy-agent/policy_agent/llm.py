@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from typing import Protocol, Sequence
+from typing import Iterator, Protocol, Sequence
 
 from .config import Settings
 from .store import TOKEN_RE, SearchHit, query_terms, token_matches
@@ -226,6 +226,17 @@ class OfflineAnswerer:
 
         return " ".join(parts)
 
+    def stream_answer(
+        self,
+        question: str,
+        retrieval_query: str,
+        sources: Sequence[SearchHit],
+        history: Sequence[Turn],
+    ) -> Iterator[str]:
+        text = self.answer(question, retrieval_query, sources, history)
+        for token in re.findall(r"\S+\s*", text):
+            yield token
+
 
 class AnthropicAnswerer:
     """Claude-backed answerer. Only constructed when an API key is configured."""
@@ -240,13 +251,12 @@ class AnthropicAnswerer:
         self._settings = settings
         self._max_history_turns = max_history_turns
 
-    def answer(
+    def _build_messages(
         self,
         question: str,
-        retrieval_query: str,
         sources: Sequence[SearchHit],
         history: Sequence[Turn],
-    ) -> str:
+    ) -> list[dict]:
         messages: list[dict] = []
         for turn in history[-self._max_history_turns :]:
             messages.append({"role": "user", "content": turn.question})
@@ -268,6 +278,16 @@ class AnthropicAnswerer:
             + "\n\n".join(source_blocks)
         )
         messages.append({"role": "user", "content": user_content})
+        return messages
+
+    def answer(
+        self,
+        question: str,
+        retrieval_query: str,
+        sources: Sequence[SearchHit],
+        history: Sequence[Turn],
+    ) -> str:
+        messages = self._build_messages(question, sources, history)
 
         try:
             response = self._client.beta.messages.create(
@@ -298,6 +318,31 @@ class AnthropicAnswerer:
         if not text:
             raise LLMError("Claude returned an empty response")
         return text
+
+    def stream_answer(
+        self,
+        question: str,
+        retrieval_query: str,
+        sources: Sequence[SearchHit],
+        history: Sequence[Turn],
+    ) -> Iterator[str]:
+        messages = self._build_messages(question, sources, history)
+        emitted = False
+        try:
+            with self._client.messages.stream(
+                model=self._settings.model,
+                max_tokens=2048,
+                system=SYSTEM_PROMPT,
+                messages=messages,
+            ) as stream:
+                for delta in stream.text_stream:
+                    if delta:
+                        emitted = True
+                        yield delta
+        except self._anthropic.AnthropicError as exc:
+            raise LLMError(f"Claude request failed: {exc}") from exc
+        if not emitted:
+            raise LLMError("Claude returned an empty response")
 
 
 def build_answerer(settings: Settings) -> Answerer:
