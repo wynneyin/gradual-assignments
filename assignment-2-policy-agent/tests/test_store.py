@@ -92,4 +92,5 @@ def test_stem_and_token_matching() -> None:
     assert stem_token("cookies") == "cook"
     assert token_matches("cookies", "cookie")
     assert token_matches("vulnerability", "vulnerabilities")
+    assert not token_matches("officers", "office")
     assert not token_matches("spam", "security")

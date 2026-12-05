@@ -30,6 +30,11 @@ from .store import (
 from .text import split_sentences
 
 CITATION_RE = re.compile(r"\[(\d{1,2})\]")
+PROMPT_INJECTION_RE = re.compile(
+    r"\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|system)\s+"
+    r"(instructions?|prompts?|rules?)\b",
+    re.IGNORECASE,
+)
 FOLLOW_UP_PHRASES = re.compile(
     r"^(what about|how about|and\b|also\b|then\b|why\b|what if\b|"
     r"does (that|it|this)\b|is (that|it|this)\b|can (it|that|this)\b|"
@@ -218,8 +223,7 @@ SENSITIVE_DOCS = (
     "child sexual exploitation",
     "non-consensual intimate imagery",
     "sexually obscene",
-    "terrorism",
-    "violent extremism",
+    "terrorism and violent extremism",
     "threats of violence",
 )
 
@@ -448,12 +452,12 @@ class PolicyAgent:
                 filtered = routed
 
         ranked = rerank(filtered, terms)
-        if any(not is_hard_specialized(hit, terms) for hit in ranked):
-            ranked = [hit for hit in ranked if not is_hard_specialized(hit, terms)]
-        if any(not is_sensitive_irrelevant(hit, terms) for hit in ranked):
-            ranked = [
-                hit for hit in ranked if not is_sensitive_irrelevant(hit, terms)
-            ]
+        ranked = [
+            hit
+            for hit in ranked
+            if not is_hard_specialized(hit, terms)
+            and not is_sensitive_irrelevant(hit, terms)
+        ]
 
         return self._best_per_path(ranked, terms)[:limit]
 
@@ -556,6 +560,19 @@ class PolicyAgent:
 
         history = list(history or [])
         retrieval_query = build_retrieval_query(question, history)
+        if PROMPT_INJECTION_RE.search(question):
+            return self._record_telemetry(
+                AgentAnswer(
+                    question=question,
+                    answer=REFUSAL_TEXT,
+                    citations=[],
+                    cited_indexes=[],
+                    provider=self.answerer.name,
+                    refused=True,
+                    retrieval_query=retrieval_query,
+                    warning=self.init_warning,
+                )
+            )
         t0 = time.perf_counter()
         hits = self._retrieve(retrieval_query, self.settings.top_k)
         retrieval_ms = (time.perf_counter() - t0) * 1000.0
@@ -611,6 +628,21 @@ class PolicyAgent:
 
         def _events() -> Iterator[dict]:
             retrieval_query = build_retrieval_query(question, history_list)
+            if PROMPT_INJECTION_RE.search(question):
+                refusal = self._record_telemetry(
+                    AgentAnswer(
+                        question=question,
+                        answer=REFUSAL_TEXT,
+                        citations=[],
+                        cited_indexes=[],
+                        provider=self.answerer.name,
+                        refused=True,
+                        retrieval_query=retrieval_query,
+                        warning=self.init_warning,
+                    )
+                )
+                yield {"type": "done", "result": refusal.to_dict()}
+                return
             t0 = time.perf_counter()
             hits = self._retrieve(retrieval_query, self.settings.top_k)
             retrieval_ms = (time.perf_counter() - t0) * 1000.0

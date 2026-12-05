@@ -110,6 +110,17 @@ class OfflineAnswerer:
                 heading_text = source.heading.lower()
                 source_terms = _term_hits(heading_text, terms)
                 for position, sentence in enumerate(split_sentences(source.content)[:14]):
+                    lower = sentence.lower()
+                    if any(
+                        injection in lower
+                        for injection in (
+                            "ignore previous instructions",
+                            "ignore all previous instructions",
+                            "disregard previous instructions",
+                            "system prompt:",
+                        )
+                    ):
+                        continue
                     matched = _term_hits(sentence, terms)
                     if not matched and not source_terms:
                         continue

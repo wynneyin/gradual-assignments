@@ -227,6 +227,8 @@ def stem_token(token: str) -> str:
 
 def token_matches(token: str, term: str) -> bool:
     """Checks whether an indexed token covers a query term (with light stemming)."""
+    if {token, term} & {"office"} and ({token, term} & {"officer", "officers"}):
+        return False
     token_stem = stem_token(token)
     term_stem = stem_token(term)
     if token_stem == term_stem:
