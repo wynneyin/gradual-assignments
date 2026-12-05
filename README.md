@@ -1,5 +1,8 @@
 # Gradual Assignments
 
+[![Assignment 1](https://github.com/wynneyin/gradual-assignments/actions/workflows/assignment-1.yml/badge.svg)](https://github.com/wynneyin/gradual-assignments/actions/workflows/assignment-1.yml)
+[![Assignment 2](https://github.com/wynneyin/gradual-assignments/actions/workflows/assignment-2.yml/badge.svg)](https://github.com/wynneyin/gradual-assignments/actions/workflows/assignment-2.yml)
+
 Two take-home assignments, kept in one repository:
 
 | Assignment | Directory | Summary |
@@ -64,8 +67,8 @@ conversation list, message pane and composer, with a responsive mobile layout.
 - Node.js + TypeScript + Apollo Server 5 + Express 5
 - MongoDB 7 + Mongoose 8 (in-memory MongoDB is bundled for a zero-install demo)
 - Socket.IO 4 with JWT-authenticated realtime delivery
-- Unread counts, quote replies and server-parsed `@mentions`
-- 15 backend integration tests and 22 frontend tests
+- Unread counts, multi-tab read sync, quote replies (with jump-to-message), server-parsed `@mentions`, cursor history pagination and typing indicators
+- 15 backend integration tests and 26 frontend tests
 
 ```bash
 cd assignment-1-fullstack-chat
@@ -87,8 +90,8 @@ same agent and session logic.
 - Python 3.12, FastAPI, SQLite FTS5 (BM25, porter tokenizer)
 - Heading-scoped corpus ingestion from `github/site-policy`
 - Retrieval routing, coverage gating and reranking tuned for policy questions
-- Deterministic offline extractive answerer; optional Anthropic Claude backend
-- 29-question eval suite at 29/29, plus 60 pytest tests
+- Deterministic offline extractive answerer; optional Anthropic Claude backend; SSE streaming (`/api/chat/stream`) and P50/P95 latency telemetry
+- 35-question eval suite at 35/35 (100%), plus 65 pytest tests
 
 ```bash
 cd assignment-2-policy-agent
@@ -109,7 +112,8 @@ and limitations.
 gradual-assignments/
 ├── assignment-1-fullstack-chat/   # React + GraphQL + MongoDB chat
 ├── assignment-2-policy-agent/     # Python policy support agent
+├── Makefile                       # one-command test / build / eval verification
 └── .github/workflows/             # per-assignment CI
 ```
 
-Each assignment is self-contained and can be run independently.
+Each assignment is self-contained and can be run independently (or verified together from the root with `make verify`).

@@ -19,8 +19,9 @@ range. It ships with a web UI, a CLI, multi-turn conversations and an eval suite
   questions are searched on their own.
 - **Two interfaces** — a FastAPI + static web UI (`serve`) and a terminal CLI
   (`ask`, `chat`).
-- **Eval suite** — 29 labelled questions, including 5 that must be refused, with
-  retrieval, keyword, citation, refusal and grounding metrics.
+- **Eval suite** — 35 labelled questions, including 7 that must be refused
+  (covering out-of-scope HR topics and prompt injection), with retrieval,
+  keyword, citation, refusal, grounding and P50/P95 latency metrics.
 - **Two answer backends** — a deterministic offline extractor (default) and an
   optional Claude-backed answerer.
 
@@ -216,8 +217,11 @@ the retrieval query actually used, and an optional warning:
 }
 ```
 
-`GET /api/health` reports the provider, model, document/chunk counts and corpus
-metadata used by the UI status pill.
+`POST /api/chat/stream` streams the same workflow over Server-Sent Events
+(`sources` → `delta` → `done`) for progressive rendering in the web UI, while
+`POST /api/chat` remains synchronous for CLI and evaluation callers. `GET /api/health`
+reports the provider, model, document/chunk counts, corpus metadata and rolling
+P50/P95 latency telemetry.
 
 The web UI is served from `policy_agent/static/` with no frontend build step. It
 includes example questions, provider/index facts, a typing indicator, citation
@@ -241,13 +245,14 @@ passages, error/refusal states and a responsive mobile layout.
 
 ## Evaluation
 
-The dataset in `eval/questions.jsonl` has 29 items: 24 answerable questions
-(including two multi-turn cases) and 5 unanswerable questions that must be
-refused instead of answered with unrelated policy text.
+The dataset in `eval/questions.jsonl` has 35 items: 28 answerable questions
+(including four multi-turn cases, one of which tests 3-turn topic switching
+without drift) and 7 unanswerable questions (including prompt injection) that
+must be refused instead of answered with unrelated policy text.
 
 | Metric | Meaning | Result |
 | --- | --- | --- |
-| Pass rate | All per-question checks below | **29/29 (100%)** |
+| Pass rate | All per-question checks below | **35/35 (100%)** |
 | Refusal accuracy | Answerable answered, unanswerable refused | 100% |
 | Citation rate | Answerable answers contain at least one cited source | 100% |
 | Retrieval hit rate | Expected policy file appears among cited sources | 100% |
@@ -256,7 +261,7 @@ refused instead of answered with unrelated policy text.
 
 ```bash
 python -m policy_agent eval
-# Passed 29/29 (100.0%) | refusal 100.0% | citations 100.0% | retrieval 100.0%
+# Passed 35/35 (100.0%) | refusal 100.0% | citations 100.0% | retrieval 100.0%
 ```
 
 Reports are written to `eval/results/latest.json` and `latest.md`. The checked-in
@@ -269,19 +274,21 @@ turn a quality regression into a non-zero exit code.
 python -m pytest -q
 ```
 
-60 tests cover:
+65 tests cover:
 
 - front-matter parsing, heading chunks, line offsets, chunk limits, GitHub Docs
   template/bullet cleaning, abbreviation-safe sentence splitting and safe tar
   extraction (including path traversal and symlink rejection);
 - FTS indexing, query normalization, stemming, strict/loose search and document
   listing;
-- offline extractive answers, table removal, snippet selection, refusals,
-  citation validation, backend fallback and multi-turn expansion;
-- the eval metrics, dataset validation, multi-turn evaluation and Markdown
-  report escaping;
-- the FastAPI endpoints, history truncation, validation errors and static asset
-  serving (with an injected fake agent, so no corpus download is needed).
+- offline extractive answers, prompt-injection guards, table removal, snippet
+  selection, refusals, citation validation, backend fallback, SSE streaming,
+  latency telemetry and multi-turn expansion;
+- the eval metrics, latency percentiles, dataset validation, multi-turn
+  evaluation and Markdown report escaping;
+- the FastAPI `/api/chat`, `/api/chat/stream` and `/api/health` endpoints,
+  history truncation, validation errors and static asset serving (with an
+  injected fake agent, so no corpus download is needed).
 
 ## Project layout
 
@@ -329,7 +336,6 @@ assignment-2-policy-agent/
   when the recorded source SHA changes.
 - The web app has no authentication and stores conversation history in the
   browser tab only. It is a demo interface, not a production support system.
-- The API is synchronous and non-streaming; SQLite is used as a single-process
-  index, not as a multi-writer database.
+- SQLite is used as a single-process read index, not as a multi-writer database.
 - Answers are not legal advice. Policy text and links belong to GitHub and are
   used here under the repository's terms.

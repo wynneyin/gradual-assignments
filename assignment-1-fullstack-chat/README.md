@@ -37,9 +37,11 @@ Bonus items implemented:
 - **Mentions** — `@username` autocomplete in the composer, resolved server-side
   against conversation members only, persisted on the message and highlighted in
   the rendered text.
-- **Unit tests** — 15 backend integration tests and 22 frontend unit tests.
+- **Unit tests** — 15 backend integration tests and 26 frontend unit tests.
 
-Extras: soft-delete for your own messages, member list, formatting toolbar
+Extras: soft-delete for your own messages, cursor history pagination ("Load
+earlier messages"), multi-tab read sync, ephemeral typing indicators,
+jump-to-quoted-message, `Escape` shortcuts, member list, formatting toolbar
 (bold / italic / bullets / code / links), date dividers, search, and a demo login
 screen for switching between accounts.
 
@@ -116,9 +118,10 @@ npm run build     # production web bundle
   auth/JWT, stale-session rejection, deterministic seeding, membership checks,
   mentions, quote replies, soft delete broadcasts, unread counts, mark-as-read
   and cursor pagination.
-- Web: 22 tests covering formatting, rich-text safety, message bubbles,
-  composer interactions (Enter to send, Shift+Enter newline, mention
-  autocomplete, quote preview), cache/session resilience and send-error alerts.
+- Web: 26 tests covering formatting, rich-text safety, message bubbles (and
+  quote-jump interactions), composer interactions (Enter to send, Shift+Enter
+  newline, Escape cancel, mention autocomplete, quote preview, throttled typing
+  events), cursor pagination, cache/session resilience and send-error alerts.
 
 ## GraphQL API
 
@@ -152,6 +155,10 @@ Socket events (server → client):
 - `message:deleted` — a soft-deleted message (sent to both the conversation
   room and each member's personal room so closed-conversation previews and
   unread counts stay accurate).
+- `conversation:read` — syncs cleared unread badges across other open browser
+  tabs of the same account.
+- `conversation:typing` — ephemeral typing notifications relayed to other
+  members currently in the conversation room.
 
 Client → server events: `conversation:join` / `conversation:leave` (membership
 checked server-side).
