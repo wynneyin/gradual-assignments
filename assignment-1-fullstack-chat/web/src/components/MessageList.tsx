@@ -8,6 +8,9 @@ interface MessageListProps {
   me: User;
   members: User[];
   loading: boolean;
+  hasOlder?: boolean;
+  loadingOlder?: boolean;
+  onLoadOlder?: () => void;
   onQuote: (message: Message) => void;
   onDelete: (message: Message) => void;
 }
@@ -17,6 +20,9 @@ export function MessageList({
   me,
   members,
   loading,
+  hasOlder = false,
+  loadingOlder = false,
+  onLoadOlder,
   onQuote,
   onDelete,
 }: MessageListProps) {
@@ -32,6 +38,18 @@ export function MessageList({
 
   return (
     <div className="message-list">
+      {hasOlder && onLoadOlder && (
+        <div className="messages-older">
+          <button
+            type="button"
+            className="messages-older__button"
+            disabled={loadingOlder}
+            onClick={onLoadOlder}
+          >
+            {loadingOlder ? 'Loading earlier messages…' : 'Load earlier messages'}
+          </button>
+        </div>
+      )}
       {messages.map((message) => {
         const day = formatDay(message.createdAt);
         const showDivider = day !== previousDay;

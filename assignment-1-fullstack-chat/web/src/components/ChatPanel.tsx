@@ -22,19 +22,32 @@ interface ChatPanelProps {
   conversation: Conversation;
   me: User;
   onBack: () => void;
+  pageSize?: number;
 }
 
-export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
+export function ChatPanel({
+  conversation,
+  me,
+  onBack,
+  pageSize = MESSAGE_LIMIT,
+}: ChatPanelProps) {
   const socket = useSocket();
-  const { data, loading, error } = useQuery<{ messages: Message[] }>(MESSAGES, {
-    variables: { conversationId: conversation.id, limit: MESSAGE_LIMIT },
-    fetchPolicy: 'cache-and-network',
-  });
+  const { data, loading, error, fetchMore } = useQuery<{ messages: Message[] }>(
+    MESSAGES,
+    {
+      variables: { conversationId: conversation.id, limit: pageSize },
+      fetchPolicy: 'cache-and-network',
+    },
+  );
   const messages = data?.messages ?? [];
+  const lastMessageId = messages[messages.length - 1]?.id ?? null;
 
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [membersOpen, setMembersOpen] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [olderExhausted, setOlderExhausted] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const membersRef = useRef<HTMLDivElement>(null);
 
@@ -47,6 +60,8 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
     setReplyTo(null);
     setMembersOpen(false);
     setSendError(null);
+    setOlderExhausted(false);
+    setLoadingOlder(false);
   }, [conversation.id]);
 
   useEffect(() => {
@@ -59,7 +74,7 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [conversation.id, messages.length]);
+  }, [conversation.id, lastMessageId]);
 
   useEffect(() => {
     if (!membersOpen) return;
@@ -102,6 +117,46 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
         caught instanceof Error ? caught.message : 'Please try again.',
       );
       return false;
+    }
+  }
+
+  async function handleLoadOlder() {
+    const oldest = messages[0];
+    if (!oldest || loadingOlder || olderExhausted) return;
+
+    const container = scrollRef.current;
+    const prevHeight = container?.scrollHeight ?? 0;
+    const prevTop = container?.scrollTop ?? 0;
+
+    setLoadingOlder(true);
+    try {
+      const result = await fetchMore({
+        variables: {
+          conversationId: conversation.id,
+          before: oldest.createdAt,
+          limit: pageSize,
+        },
+        updateQuery: (prev, { fetchMoreResult }) => {
+          const older = fetchMoreResult?.messages ?? [];
+          if (older.length === 0) return prev;
+          const existingIds = new Set(prev.messages.map((item) => item.id));
+          const uniqueOlder = older.filter((item) => !existingIds.has(item.id));
+          return { messages: [...uniqueOlder, ...prev.messages] };
+        },
+      });
+      const fetched = result.data?.messages ?? [];
+      if (fetched.length < pageSize) {
+        setOlderExhausted(true);
+      }
+      requestAnimationFrame(() => {
+        const node = scrollRef.current;
+        if (!node) return;
+        node.scrollTop = prevTop + (node.scrollHeight - prevHeight);
+      });
+    } catch {
+      // Next click can retry cleanly.
+    } finally {
+      setLoadingOlder(false);
     }
   }
 
@@ -169,7 +224,7 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
         </div>
       </header>
 
-      <div className="chat-panel__messages">
+      <div className="chat-panel__messages" ref={scrollRef}>
         {error && (
           <div className="chat-panel__error" role="alert">
             Couldn't load messages: {error.message}
@@ -185,6 +240,9 @@ export function ChatPanel({ conversation, me, onBack }: ChatPanelProps) {
           me={me}
           members={conversation.members}
           loading={loading}
+          hasOlder={!olderExhausted && messages.length >= pageSize}
+          loadingOlder={loadingOlder}
+          onLoadOlder={() => void handleLoadOlder()}
           onQuote={setReplyTo}
           onDelete={(message) => void handleDelete(message)}
         />

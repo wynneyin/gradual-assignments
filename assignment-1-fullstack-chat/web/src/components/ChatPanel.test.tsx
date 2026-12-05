@@ -66,4 +66,81 @@ describe('ChatPanel error handling', () => {
     );
     expect(textarea).toHaveValue('Unsent draft');
   });
+
+  it('loads earlier messages using the before cursor and prepends them in order', async () => {
+    const user = userEvent.setup();
+    const makeMockMessage = (id: string, content: string, createdAt: string) => ({
+      __typename: 'Message' as const,
+      id,
+      conversationId: 'c1',
+      content,
+      createdAt,
+      deleted: false,
+      author: { ...jenny, __typename: 'User' as const },
+      replyTo: null,
+      mentions: [],
+    });
+
+    const mocks = [
+      {
+        request: {
+          query: MESSAGES,
+          variables: { conversationId: 'c1', limit: 2 },
+        },
+        result: {
+          data: {
+            messages: [
+              makeMockMessage('m2', 'Second message', '2026-12-01T10:02:00.000Z'),
+              makeMockMessage('m3', 'Third message', '2026-12-01T10:03:00.000Z'),
+            ],
+          },
+        },
+      },
+      {
+        request: {
+          query: MESSAGES,
+          variables: {
+            conversationId: 'c1',
+            before: '2026-12-01T10:02:00.000Z',
+            limit: 2,
+          },
+        },
+        result: {
+          data: {
+            messages: [
+              makeMockMessage('m1', 'First message', '2026-12-01T10:01:00.000Z'),
+            ],
+          },
+        },
+      },
+    ];
+
+    render(
+      <MockedProvider mocks={mocks}>
+        <ChatPanel
+          conversation={conversation}
+          me={jenny}
+          onBack={vi.fn()}
+          pageSize={2}
+        />
+      </MockedProvider>,
+    );
+
+    expect(await screen.findByText('Second message')).toBeInTheDocument();
+    const loadOlderBtn = await screen.findByRole('button', {
+      name: /Load earlier messages/i,
+    });
+    await user.click(loadOlderBtn);
+
+    expect(await screen.findByText('First message')).toBeInTheDocument();
+    const rendered = screen.getAllByTestId(/^message-/);
+    expect(rendered.map((el) => el.getAttribute('data-testid'))).toEqual([
+      'message-m1',
+      'message-m2',
+      'message-m3',
+    ]);
+    expect(
+      screen.queryByRole('button', { name: /Load earlier messages/i }),
+    ).toBeNull();
+  });
 });

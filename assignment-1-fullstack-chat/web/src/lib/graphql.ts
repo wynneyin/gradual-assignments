@@ -79,8 +79,8 @@ export const CONVERSATIONS = gql`
 `;
 
 export const MESSAGES = gql`
-  query Messages($conversationId: ID!, $limit: Int) {
-    messages(conversationId: $conversationId, limit: $limit) {
+  query Messages($conversationId: ID!, $before: String, $limit: Int) {
+    messages(conversationId: $conversationId, before: $before, limit: $limit) {
       ...MessageFields
     }
   }
