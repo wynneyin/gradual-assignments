@@ -11,6 +11,8 @@ interface MessageListProps {
   hasOlder?: boolean;
   loadingOlder?: boolean;
   onLoadOlder?: () => void;
+  highlightedId?: string | null;
+  onJumpToMessage?: (id: string) => void;
   onQuote: (message: Message) => void;
   onDelete: (message: Message) => void;
 }
@@ -23,6 +25,8 @@ export function MessageList({
   hasOlder = false,
   loadingOlder = false,
   onLoadOlder,
+  highlightedId = null,
+  onJumpToMessage,
   onQuote,
   onDelete,
 }: MessageListProps) {
@@ -66,6 +70,8 @@ export function MessageList({
               message={message}
               me={me}
               members={members}
+              highlighted={highlightedId === message.id}
+              onJumpToMessage={onJumpToMessage}
               onQuote={onQuote}
               onDelete={onDelete}
             />

@@ -844,6 +844,12 @@ p {
   align-items: flex-start;
   gap: 10px;
   margin: 12px 0;
+  border-radius: 10px;
+  transition: background-color 220ms ease;
+}
+
+.message--highlighted {
+  background: rgba(127, 224, 184, 0.1);
 }
 
 .message--own {
@@ -963,10 +969,22 @@ p {
   max-width: 100%;
   margin-bottom: 7px;
   padding: 6px 9px;
+  border: 0;
   border-left: 3px solid var(--accent-strong);
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  font: inherit;
   font-size: 12.5px;
+  text-align: left;
+}
+
+.quote-block--interactive {
+  cursor: pointer;
+}
+
+.quote-block--interactive:hover {
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .message--own .quote-block {

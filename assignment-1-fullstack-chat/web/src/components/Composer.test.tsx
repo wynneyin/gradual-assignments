@@ -110,4 +110,15 @@ describe('Composer', () => {
 
     expect(onTyping).toHaveBeenCalledTimes(1);
   });
+
+  it('cancels an active quote reply on Escape', async () => {
+    const user = userEvent.setup();
+    const { onCancelReply } = setup({ replyTo: reply });
+
+    const textarea = screen.getByLabelText('Message');
+    await user.click(textarea);
+    await user.keyboard('{Escape}');
+
+    expect(onCancelReply).toHaveBeenCalledTimes(1);
+  });
 });

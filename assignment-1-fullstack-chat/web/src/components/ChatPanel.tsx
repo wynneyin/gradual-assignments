@@ -49,10 +49,12 @@ export function ChatPanel({
   const [olderExhausted, setOlderExhausted] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const membersRef = useRef<HTMLDivElement>(null);
   const typingTimersRef = useRef<Map<string, number>>(new Map());
+  const highlightTimerRef = useRef<number | null>(null);
 
   const [sendMessage] = useMutation<{ sendMessage: Message }>(SEND_MESSAGE);
   const [deleteMessage] = useMutation<{ deleteMessage: boolean }>(
@@ -66,6 +68,11 @@ export function ChatPanel({
     setOlderExhausted(false);
     setLoadingOlder(false);
     setTypingUserIds([]);
+    setHighlightedId(null);
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
     for (const timer of typingTimersRef.current.values()) {
       window.clearTimeout(timer);
     }
@@ -132,8 +139,16 @@ export function ChatPanel({
       }
     };
 
+    const closeOnKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMembersOpen(false);
+    };
+
     document.addEventListener('mousedown', closeOnOutsideClick);
-    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnKeyDown);
+    };
   }, [membersOpen]);
 
   async function handleSend(content: string): Promise<boolean> {
@@ -202,6 +217,22 @@ export function ChatPanel({
     } finally {
       setLoadingOlder(false);
     }
+  }
+
+  function handleJumpToMessage(messageId: string) {
+    const target = scrollRef.current?.querySelector(
+      `[data-testid="message-${messageId}"]`,
+    );
+    if (!target) return;
+    target.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    setHighlightedId(messageId);
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedId(null);
+      highlightTimerRef.current = null;
+    }, 1800);
   }
 
   async function handleDelete(message: Message) {
@@ -287,6 +318,8 @@ export function ChatPanel({
           hasOlder={!olderExhausted && messages.length >= pageSize}
           loadingOlder={loadingOlder}
           onLoadOlder={() => void handleLoadOlder()}
+          highlightedId={highlightedId}
+          onJumpToMessage={handleJumpToMessage}
           onQuote={setReplyTo}
           onDelete={(message) => void handleDelete(message)}
         />

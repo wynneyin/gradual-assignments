@@ -34,6 +34,7 @@ const message: Message = {
 function renderBubble(overrides: Partial<Message> = {}) {
   const onQuote = vi.fn();
   const onDelete = vi.fn();
+  const onJumpToMessage = vi.fn();
   const utils = render(
     <MessageBubble
       message={{ ...message, ...overrides }}
@@ -41,9 +42,10 @@ function renderBubble(overrides: Partial<Message> = {}) {
       members={[me, devon]}
       onQuote={onQuote}
       onDelete={onDelete}
+      onJumpToMessage={onJumpToMessage}
     />,
   );
-  return { ...utils, onQuote, onDelete };
+  return { ...utils, onQuote, onDelete, onJumpToMessage };
 }
 
 describe('MessageBubble', () => {
@@ -94,5 +96,20 @@ describe('MessageBubble', () => {
     expect(onDelete).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'm1' }),
     );
+  });
+
+  it('jumps to the original message when clicking a quote block', async () => {
+    const user = userEvent.setup();
+    const { onJumpToMessage } = renderBubble({
+      replyTo: {
+        id: 'q1',
+        content: 'Original announcement',
+        author: me,
+        deleted: false,
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: /Original announcement/i }));
+    expect(onJumpToMessage).toHaveBeenCalledWith('q1');
   });
 });

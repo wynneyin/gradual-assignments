@@ -4,31 +4,55 @@ import type { Message, Quote, User } from '../types';
 import { Avatar } from './Avatar';
 import { RichText } from './RichText';
 
-export function QuoteBlock({ quote }: { quote: Quote }) {
-  return (
-    <div className="quote-block">
+export function QuoteBlock({
+  quote,
+  onJump,
+}: {
+  quote: Quote;
+  onJump?: (id: string) => void;
+}) {
+  const body = (
+    <>
       <span className="quote-block__author">{quote.author.name}</span>
       <span className="quote-block__content">
         {quote.deleted ? 'Message deleted' : quote.content}
       </span>
-    </div>
+    </>
   );
+
+  if (onJump) {
+    return (
+      <button
+        type="button"
+        className="quote-block quote-block--interactive"
+        onClick={() => onJump(quote.id)}
+      >
+        {body}
+      </button>
+    );
+  }
+
+  return <div className="quote-block">{body}</div>;
 }
 
 interface MessageBubbleProps {
   message: Message;
   me: User;
   members: User[];
+  highlighted?: boolean;
   onQuote: (message: Message) => void;
   onDelete: (message: Message) => void;
+  onJumpToMessage?: (id: string) => void;
 }
 
 export function MessageBubble({
   message,
   me,
   members,
+  highlighted = false,
   onQuote,
   onDelete,
+  onJumpToMessage,
 }: MessageBubbleProps) {
   const author = message.author ?? {
     id: 'unknown',
@@ -42,7 +66,7 @@ export function MessageBubble({
 
   return (
     <article
-      className={`message ${own ? 'message--own' : ''}`.trim()}
+      className={`message ${own ? 'message--own' : ''} ${highlighted ? 'message--highlighted' : ''}`.trim()}
       data-testid={`message-${message.id}`}
     >
       <Avatar user={author} size={36} className="message__avatar" />
@@ -54,7 +78,9 @@ export function MessageBubble({
         </header>
 
         <div className="bubble">
-          {message.replyTo && <QuoteBlock quote={message.replyTo} />}
+          {message.replyTo && (
+            <QuoteBlock quote={message.replyTo} onJump={onJumpToMessage} />
+          )}
 
           {message.deleted ? (
             <span className="bubble__deleted">This message was deleted</span>
