@@ -23,6 +23,8 @@ def test_query_terms_drops_stopwords_and_duplicates() -> None:
         "personal",
         "data",
     ]
+    assert query_terms("Does that include cookies?") == ["cookies"]
+    assert query_terms("What does that include for tracking?") == ["tracking"]
     assert query_terms("data data DATA") == ["data"]
     assert query_terms("the and of") == []
 

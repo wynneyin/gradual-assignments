@@ -80,6 +80,62 @@ def test_offline_answerer_skips_markdown_tables() -> None:
     assert "cookies" in answer.lower()
 
 
+def test_offline_answerer_prefers_substantive_rule_over_page_boilerplate_and_weak_rank0() -> None:
+    weak_first = make_hit(
+        "Such exceptions apply when we retain records to comply with legal obligations.",
+        title="General Statement",
+        heading="Retention",
+        path="Policies/general.md",
+    )
+    strong_second = make_hit(
+        "To that end, we provide this page which details how we use cookies. "
+        "GitHub uses cookies to provide and secure our websites and analyze usage.",
+        title="GitHub Cookies",
+        heading="Cookies",
+        path="Policies/cookies.md",
+    )
+    answer = OfflineAnswerer().answer(
+        "What is the policy on cookies?",
+        "What is the policy on cookies? How do I delete my data?",
+        [weak_first, strong_second],
+        [],
+    )
+
+    assert "General Statement" not in answer
+    assert "provide this page which details" not in answer
+    assert "GitHub uses cookies to provide and secure our websites" in answer
+    assert "[2]" in answer
+
+
+def test_best_per_path_counts_heading_and_answerable_window() -> None:
+    filler = " ".join(
+        f"Introductory background note number {index} with general guidance for readers."
+        for index in range(16)
+    )
+    buried = make_hit(
+        f"{filler} Eventually you can submit a DMCA takedown notice to our team.",
+        title="DMCA Guide",
+        heading="Before You Start",
+        path="Policies/dmca-guide.md",
+        score=5.0,
+        chunk_id=1,
+    )
+    focused = make_hit(
+        "The fastest way to get a response is to enter your details on our DMCA Takedown Notice form.",
+        title="DMCA Guide",
+        heading="How to Submit Your Complaint",
+        path="Policies/dmca-guide.md",
+        score=5.5,
+        chunk_id=2,
+    )
+    chosen = PolicyAgent._best_per_path(
+        [buried, focused], ["submit", "dmca", "takedown", "notice"]
+    )
+
+    assert len(chosen) == 1
+    assert chosen[0].heading == "How to Submit Your Complaint"
+
+
 def test_best_snippet_starts_at_matching_sentence() -> None:
     source = make_hit(
         "This opening sentence is about something completely unrelated to the query. "

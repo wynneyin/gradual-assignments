@@ -69,7 +69,7 @@ def evaluate_item(agent: PolicyAgent, item: dict) -> dict:
     refusal_correct = answer.refused == (not expected_answerable)
     grounded = all(1 <= index <= len(answer.citations) for index in answer.cited_indexes)
 
-    passed = refusal_correct
+    passed = refusal_correct and grounded
     if expected_answerable:
         passed = passed and citation_present and retrieval_hit and keyword_hit
 

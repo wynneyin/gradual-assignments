@@ -213,6 +213,7 @@ def test_ungrounded_citation_is_reported() -> None:
     )
 
     assert row["grounded_citations"] is False
+    assert row["passed"] is False
 
 
 def test_multi_turn_item_uses_conversation_history() -> None:

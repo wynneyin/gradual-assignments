@@ -65,7 +65,7 @@ conversation list, message pane and composer, with a responsive mobile layout.
 - MongoDB 7 + Mongoose 8 (in-memory MongoDB is bundled for a zero-install demo)
 - Socket.IO 4 with JWT-authenticated realtime delivery
 - Unread counts, quote replies and server-parsed `@mentions`
-- 12 backend integration tests and 19 frontend tests
+- 15 backend integration tests and 22 frontend tests
 
 ```bash
 cd assignment-1-fullstack-chat
@@ -88,7 +88,7 @@ same agent and session logic.
 - Heading-scoped corpus ingestion from `github/site-policy`
 - Retrieval routing, coverage gating and reranking tuned for policy questions
 - Deterministic offline extractive answerer; optional Anthropic Claude backend
-- 29-question eval suite at 29/29, plus 55 pytest tests
+- 29-question eval suite at 29/29, plus 60 pytest tests
 
 ```bash
 cd assignment-2-policy-agent

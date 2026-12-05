@@ -305,10 +305,10 @@ def content_match_count(hit: SearchHit, terms: Sequence[str]) -> int:
 
 
 def usable_sentence_match_count(hit: SearchHit, terms: Sequence[str]) -> int:
-    sentences = split_sentences(hit.content)
+    sentences = split_sentences(hit.content)[:14]
     if not sentences:
         return 0
-    tokens = [
+    tokens = TOKEN_RE.findall(hit.heading.lower()) + [
         token
         for sentence in sentences
         for token in TOKEN_RE.findall(sentence.lower())
@@ -534,18 +534,6 @@ class PolicyAgent:
             retrieval_query=retrieval_query,
             warning=warning,
         )
-
-    @staticmethod
-    def _dedupe(hits: Sequence[SearchHit]) -> list[SearchHit]:
-        seen: set[str] = set()
-        unique: list[SearchHit] = []
-        for hit in hits:
-            if hit.path in seen:
-                continue
-            seen.add(hit.path)
-            unique.append(hit)
-        return unique
-
 
     @staticmethod
     def _drop_invalid_citations(text: str, count: int) -> str:

@@ -155,4 +155,3 @@
 ### multi-turn-privacy
 
 - `Policies/privacy-policies/github-general-privacy-statement.md`
-- `Policies/privacy-policies/github-cookies.md`

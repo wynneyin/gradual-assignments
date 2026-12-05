@@ -194,21 +194,21 @@ the retrieval query actually used, and an optional warning:
 ```json
 {
   "question": "Does that include cookies?",
-  "answer": "GitHub Cookies [2] adds: ... [2].",
+  "answer": "According to GitHub General Privacy Statement [1]: Essential Cookies and Similar Tracking Technologies: We use cookies and similar technologies to provide essential functionality like storing settings and recognizing you while using our Services [1].",
   "citations": [
     {
-      "index": 2,
-      "title": "GitHub Cookies",
-      "heading": "How we use cookies",
-      "path": "Policies/privacy-policies/github-cookies.md",
-      "url": "https://github.com/github/site-policy/blob/main/Policies/privacy-policies/github-cookies.md#how-we-use-cookies",
-      "snippet": "To that end, we provide this page ...",
+      "index": 1,
+      "title": "GitHub General Privacy Statement",
+      "heading": "Personal Data We Collect > Automatically",
+      "path": "Policies/privacy-policies/github-general-privacy-statement.md",
+      "url": "https://github.com/github/site-policy/blob/main/Policies/privacy-policies/github-general-privacy-statement.md#automatically",
+      "snippet": "We may also employ third-party Cookies to gather data for interest-based advertising ...",
       "cited": true,
-      "start_line": 13,
-      "end_line": 19
+      "start_line": 58,
+      "end_line": 66
     }
   ],
-  "cited_indexes": [2],
+  "cited_indexes": [1],
   "provider": "offline",
   "refused": false,
   "retrieval_query": "Does that include cookies? How do I delete my personal data?",
@@ -269,9 +269,10 @@ turn a quality regression into a non-zero exit code.
 python -m pytest -q
 ```
 
-55 tests cover:
+60 tests cover:
 
-- front-matter parsing, heading chunks, line offsets, chunk limits and safe tar
+- front-matter parsing, heading chunks, line offsets, chunk limits, GitHub Docs
+  template/bullet cleaning, abbreviation-safe sentence splitting and safe tar
   extraction (including path traversal and symlink rejection);
 - FTS indexing, query normalization, stemming, strict/loose search and document
   listing;

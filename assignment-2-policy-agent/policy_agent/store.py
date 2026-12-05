@@ -39,6 +39,8 @@ STOPWORDS = {
     "but",
     "by",
     "can",
+    # Policy pages often phrase rules around "transfer/rename/delete" rather
+    # than the user's verb "change" (e.g. "Can I change my username?").
     "change",
     "changes",
     "changing",
@@ -74,6 +76,9 @@ STOPWORDS = {
     "i",
     "if",
     "in",
+    "include",
+    "includes",
+    "including",
     "into",
     "is",
     "it",

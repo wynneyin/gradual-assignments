@@ -156,6 +156,16 @@ class OfflineAnswerer:
                         )
                     ):
                         score -= 0.8
+                    if any(
+                        boilerplate in lower
+                        for boilerplate in (
+                            "provide this page",
+                            "this page which details",
+                            "this guide describes",
+                            "this guide isn't legal advice",
+                        )
+                    ):
+                        score -= 0.6
                     score -= position * 0.05
                     found.append((score, rank, sentence))
             return found
@@ -188,7 +198,7 @@ class OfflineAnswerer:
         chosen: list[tuple[int, str]] = []
         for rank in sorted(best_by_source):
             score, sentence = best_by_source[rank]
-            if chosen and score < best_overall * 0.55:
+            if score < best_overall * 0.55:
                 continue
             chosen.append((rank, sentence))
             if len(chosen) >= max_sources:
